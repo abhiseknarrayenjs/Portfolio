@@ -1,0 +1,545 @@
+(() => {
+  // Optional: Set to '/api/jarvis' after deploying a Vercel Serverless Function for open-world LLM fallback
+const LIVE_LLM_ENDPOINT = '/api/jarvis';
+  const PROFILE = {
+    name: 'Abhisek Narrayen J.S.',
+    github: 'https://github.com/abhiseknarrayenjs',
+    linkedin: 'https://www.linkedin.com/in/abhisek-narrayen-js-372994425/',
+    email: 'abhiseknarrayenjs@gmail.com'
+  };
+
+  // =========================================================================
+  // JARVIS TRAINING DATASET (Add or edit entries anytime to train Jarvis)
+  // =========================================================================
+  const KNOWLEDGE_BASE = [
+    {
+      id: 'identity',
+      tags: ['who', 'abhisek', 'introduce', 'introduction', 'about', 'person', 'background', 'bio', 'profile', 'tell', 'everything'],
+      weight: 1.0,
+      answer:
+        '<strong>Abhisek Narrayen J.S.</strong> is an 18-year-old first-year B.Tech student in <strong>Artificial Intelligence &amp; Data Science</strong> at College of Engineering Karunagappally (KTU), based in Thiruvananthapuram, Kerala. He combines creative web engineering (JavaScript, Node.js, Python, p5.js, Web Audio/Speech APIs) with active campus tech leadership at <strong>TinkerHub CEK</strong>, <strong>IIC</strong>, and <strong>ARCEK</strong>.',
+      speech:
+        'Abhisek Narrayen J S is an 18-year-old first-year B Tech Artificial Intelligence and Data Science student at College of Engineering Karunagappally. He builds interactive web tools and leads first-year tech initiatives at TinkerHub CEK, IIC, and ARCEK.',
+      actions: [
+        { label: 'GitHub ↗', href: PROFILE.github },
+        { label: 'LinkedIn ↗', href: PROFILE.linkedin },
+        { label: 'Jump to About', jump: '#about' }
+      ]
+    },
+    {
+      id: 'current_status',
+      tags: ['doing', 'currently', 'working', 'job', 'employed', 'status', 'now', 'present', 'available', 'internship', 'intern', 'open', 'free'],
+      weight: 1.25,
+      answer:
+        'Abhisek is <strong>not currently in a full-time corporate job</strong>—he is a full-time first-year B.Tech AI &amp; Data Science student at CEK (2026–Present) while serving as <strong>First-Year Coordinator at TinkerHub CEKnpy</strong>. He is actively <strong>open to technical internships, collaborative builds, and project opportunities</strong> in AI, Data Science, and web development.',
+      speech:
+        'Abhisek is currently a full-time first-year B Tech student in AI and Data Science at College of Engineering Karunagappally, and First-Year Coordinator at TinkerHub CEK. He is not in a full-time job and is actively open to technical internships and project opportunities.',
+      actions: [
+        { label: 'Email Abhisek ↗', href: `mailto:${PROFILE.email}` },
+        { label: 'LinkedIn ↗', href: PROFILE.linkedin }
+      ]
+    },
+    {
+      id: 'hire_pitch',
+      tags: ['hire', 'hiring', 'good', 'candidate', 'recruit', 'recruiter', 'why', 'strength', 'strengths', 'value', 'worth', 'fit', 'pitch', 'elevator'],
+      weight: 1.3,
+      answer:
+        '<strong>Why hire Abhisek?</strong> Three reasons stand out for a first-year engineer:<br>1. <strong>Execution over theory:</strong> He already ships working developer tools like <em>HitGub</em> and interactive browser systems.<br>2. <strong>Verified AI foundations:</strong> Certified in <em>Google AI Essentials</em> and <em>Google Prompting Essentials</em>.<br>3. <strong>Proven leadership:</strong> Trusted across three campus bodies (TinkerHub, IIC, ARCEK) to mobilize peers and run workshops.',
+      speech:
+        'Here is why Abhisek is a strong hire: first, he ships working software like HitGub rather than sticking only to theory; second, he holds verified Google AI and Prompting Essentials certifications; and third, he already leads first-year tech and innovation initiatives across three campus organizations.',
+      actions: [
+        { label: 'Download Resume', jump: '#about' },
+        { label: 'Contact Directly ↗', href: `mailto:${PROFILE.email}` }
+      ]
+    },
+    {
+      id: 'leadership',
+      tags: ['leader', 'leadership', 'qualities', 'tinkerhub', 'arcek', 'iic', 'community', 'team', 'manage', 'coordinate', 'coordinator', 'representative', 'mentor'],
+      weight: 1.25,
+      answer:
+        'Abhisek demonstrates <strong>high-ownership, peer-first leadership</strong> across three concurrent roles:<br>• <strong>First-Year Coordinator, TinkerHub CEKnpy:</strong> Connects his cohort with mentorship, peer-learning circles, and cross-disciplinary tech &amp; innovation programs.<br>• <strong>First-Year Representative, IIC:</strong> Drives early-stage ideation and entrepreneurship programs.<br>• <strong>First-Year Representative, ARCEK:</strong> Facilitates campus-wide technical collaboration.',
+      speech:
+        'Abhisek practices peer-first, action-oriented leadership across three roles: First-Year Coordinator at TinkerHub CEK, and First-Year Representative for both the Institution\'s Innovation Council and the ARCEK Community, where he organizes workshops, mentorship circles, and innovation programs.',
+      actions: [
+        { label: 'View Leadership Grid', jump: '#leadership' },
+        { label: 'LinkedIn ↗', href: PROFILE.linkedin }
+      ]
+    },
+    {
+      id: 'hitgub',
+      tags: ['hitgub', 'project', 'projects', 'hackathon', 'useless', 'git', 'hook', 'built', 'build', 'work', 'portfolio'],
+      weight: 1.2,
+      answer:
+        '<strong>HitGub</strong> is Abhisek\'s flagship build from TinkerHub\'s <em>Useless Projects 3.0</em> hackathon—a satirical Git <code>pre-push</code> hook and Node.js syntax-checking containment tool that catches broken JavaScript before it can ever be pushed to a repo. You can test a live simulation of it right in the <strong>Selected Work</strong> section.',
+      speech:
+        'HitGub is Abhisek\'s flagship hackathon build from TinkerHub Useless Projects 3.0. It is a satirical Git pre-push hook and Node JS syntax-checking containment tool that blocks broken code before it reaches a repository.',
+      actions: [
+        { label: 'Test HitGub Sandbox', jump: '#work' },
+        { label: 'GitHub ↗', href: PROFILE.github }
+      ]
+    },
+    {
+      id: 'tech_stack',
+      tags: ['skill', 'skills', 'stack', 'tech', 'technology', 'languages', 'programming', 'code', 'coding', 'python', 'javascript', 'node', 'p5', 'tools'],
+      weight: 1.15,
+      answer:
+        '<strong>Technical Stack:</strong> Python, JavaScript, Node.js, HTML5, CSS3, <code>p5.js</code>, REST APIs, <strong>Web Audio API</strong>, and <strong>Web Speech API</strong>, alongside Generative AI, Prompt Engineering, Data Preprocessing, Git/GitHub, VS Code, Google Colab, Vercel, and Figma.',
+      speech:
+        'Abhisek\'s technical stack spans Python, JavaScript, Node JS, HTML5, CSS3, p5 JS, REST APIs, and browser Web Audio and Speech APIs, paired with Generative AI, Prompt Engineering, Git, GitHub, Vercel, and Figma.',
+      actions: [
+        { label: 'Explore Stack', jump: '#about' },
+        { label: 'GitHub ↗', href: PROFILE.github }
+      ]
+    },
+    {
+      id: 'education_certs',
+      tags: ['education', 'college', 'university', 'school', 'study', 'studying', 'degree', 'btech', 'ktu', 'cek', 'sarvodaya', 'marks', 'percentage', 'cert', 'certificate', 'certifications', 'google', 'coursera'],
+      weight: 1.15,
+      answer:
+        '<strong>Education:</strong> B.Tech in Artificial Intelligence &amp; Data Science at <strong>College of Engineering Karunagappally (KTU)</strong> (2026–Present), following <strong>Sarvodaya Vidyalaya</strong> (Class XII ISC: 83%, Class X ICSE: 85.6%).<br><strong>Verified Certifications:</strong> <em>Google AI Essentials</em> (ID: <code>DYA3B86V3ZQY</code>) and <em>Google Prompting Essentials Specialization</em> (ID: <code>LHYKMO5Q5NES</code>).',
+      speech:
+        'Abhisek is pursuing his B Tech in Artificial Intelligence and Data Science at College of Engineering Karunagappally under KTU, after graduating from Sarvodaya Vidyalaya. He also holds verified Google AI Essentials and Google Prompting Essentials certifications.',
+      actions: [
+        { label: 'View Credentials', jump: '#leadership' }
+      ]
+    },
+    {
+      id: 'personal_interests',
+      tags: ['hobby', 'hobbies', 'interest', 'interests', 'free', 'time', 'fun', 'fact', 'astrophysics', 'space', 'hardware', 'scrap', 'football', 'cook', 'cooking', 'speak', 'spoken'],
+      weight: 1.1,
+      answer:
+        'Beyond software, Abhisek is passionate about <strong>astrophysics &amp; orbital mechanics</strong> (which inspired the live gravity simulation behind this portfolio), <strong>hardware tinkering &amp; building prototypes from scrap</strong>, playing <strong>football</strong>, and <strong>cooking</strong>. He also speaks four languages: <strong>English, Malayalam, Tamil, and Hindi</strong>.',
+      speech:
+        'Beyond coding, Abhisek is deeply interested in astrophysics and orbital mechanics, hardware tinkering and building things from scrap, football, and cooking. He also speaks English, Malayalam, Tamil, and Hindi.',
+      actions: [
+        { label: 'Trigger Gravity Pulse', triggerPulse: true }
+      ]
+    },
+    {
+      id: 'contact',
+      tags: ['contact', 'email', 'mail', 'reach', 'connect', 'social', 'github', 'linkedin', 'message', 'where', 'location', 'kerala', 'thiruvananthapuram'],
+      weight: 1.2,
+      answer:
+        `Based in <strong>Thiruvananthapuram, Kerala</strong>. You can reach Abhisek directly at <strong>${PROFILE.email}</strong> or connect via GitHub and LinkedIn below.`,
+      speech:
+        'Abhisek is based in Thiruvananthapuram, Kerala. You can reach him by email at abhiseknarrayenjs at gmail dot com, or connect via GitHub and LinkedIn.',
+      actions: [
+        { label: 'Copy Email', copyEmail: true },
+        { label: 'Send Email ↗', href: `mailto:${PROFILE.email}` },
+        { label: 'GitHub ↗', href: PROFILE.github },
+        { label: 'LinkedIn ↗', href: PROFILE.linkedin }
+      ]
+    },
+    {
+      id: 'jarvis_meta',
+      tags: ['jarvis', 'you', 'yourself', 'how', 'made', 'assistant', 'ai', 'voice', 'audio'],
+      weight: 1.15,
+      answer:
+        'I am <strong>J.A.R.V.I.S. v2.5</strong>, an interactive portfolio intelligence HUD engineered by Abhisek using pure JavaScript, the browser <strong>Web Speech API</strong> for voice recognition/synthesis, and the <strong>Web Audio API</strong> for procedural sci-fi sound design—with zero external audio files.',
+      speech:
+        'I am Jarvis, an interactive portfolio assistant built by Abhisek using pure JavaScript, the browser Web Speech API for voice, and the Web Audio API for procedural sound synthesis.'
+    },
+    {
+      id: 'gravity_pulse',
+      tags: ['pulse', 'gravity', 'wave', 'black', 'hole', 'cosmos', 'star', 'stars', 'orbit'],
+      weight: 1.3,
+      answer:
+        '<strong>Triple gravitational wave burst deployed</strong> across the Keplerian orbital simulation. Watch the accretion particles accelerate.',
+      speech: 'Triple gravitational wave burst deployed across the orbital simulation.',
+      actions: [{ label: 'Fire Another Pulse', triggerPulse: true }]
+    }
+  ];
+
+  // Synonym map so natural visitor phrasing matches trained intents
+  const SYNONYMS = {
+    employed: 'working',
+    work: 'working',
+    career: 'hire',
+    employ: 'hire',
+    talented: 'good',
+    qualities: 'leadership',
+    lead: 'leadership',
+    leading: 'leadership',
+    student: 'education',
+    studies: 'education',
+    courses: 'education',
+    built: 'hitgub',
+    creation: 'hitgub',
+    creations: 'hitgub',
+    space: 'astrophysics',
+    universe: 'astrophysics',
+    speak: 'languages',
+    talk: 'about',
+    tell: 'about',
+    explain: 'about'
+  };
+
+  // =========================================================================
+  // PROCEDURAL SCI-FI SYNTHESIZER (WEB AUDIO API)
+  // =========================================================================
+  class JarvisAudio {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    playTone(freqStart, freqEnd, duration, type = 'sine', volume = 0.08) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    playBoot() {
+      this.playTone(320, 640, 0.16, 'sine', 0.07);
+      setTimeout(() => this.playTone(640, 960, 0.18, 'triangle', 0.06), 110);
+    }
+
+    playListen() {
+      this.playTone(520, 780, 0.14, 'sine', 0.08);
+    }
+
+    playConfirm() {
+      this.playTone(440, 660, 0.12, 'triangle', 0.06);
+    }
+  }
+
+  const audio = new JarvisAudio();
+
+  // DOM References
+  const overlay = document.getElementById('jarvis-overlay');
+  const triggerBtn = document.getElementById('jarvis-trigger');
+  const closeBtn = document.getElementById('jarvis-close-btn');
+  const muteBtn = document.getElementById('jarvis-mute-btn');
+  const orb = document.getElementById('jarvis-orb');
+  const statusEl = document.getElementById('jarvis-status');
+  const responseEl = document.getElementById('jarvis-response');
+  const actionSlot = document.getElementById('jarvis-action-slot');
+  const form = document.getElementById('jarvis-form');
+  const input = document.getElementById('jarvis-input');
+  const micBtn = document.getElementById('jarvis-mic-btn');
+  const chips = document.querySelectorAll('.cmd-chip');
+
+  // Speech Synthesis
+  function speak(plainText) {
+    if (audio.muted || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(plainText);
+    utterance.rate = 1.04;
+    utterance.pitch = 0.96;
+
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find(
+      (v) =>
+        v.lang.startsWith('en') &&
+        (v.name.includes('Daniel') || v.name.includes('Google UK English Male') || v.name.includes('Natural'))
+    );
+    if (preferred) utterance.voice = preferred;
+
+    utterance.onstart = () => {
+      orb.classList.add('speaking');
+      statusEl.textContent = 'JARVIS SPEAKING...';
+    };
+    utterance.onend = () => {
+      orb.classList.remove('speaking');
+      statusEl.textContent = 'SYSTEM READY — AWAITING INPUT';
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // Speech Recognition
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let isListening = false;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      isListening = true;
+      micBtn.classList.add('active');
+      orb.classList.add('listening');
+      statusEl.textContent = 'LISTENING FOR VOICE COMMAND...';
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      input.value = transcript;
+      handleCommand(transcript);
+    };
+
+    recognition.onerror = () => {
+      statusEl.textContent = 'VOICE CAPTURE INTERRUPTED — TYPE BELOW OR RETRY MIC';
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+      micBtn.classList.remove('active');
+      orb.classList.remove('listening');
+      if (!orb.classList.contains('speaking')) {
+        statusEl.textContent = 'SYSTEM READY — AWAITING INPUT';
+      }
+    };
+  } else {
+    micBtn.title = 'Voice input not supported in this browser';
+    micBtn.style.opacity = '0.45';
+  }
+
+  function openJarvis() {
+    overlay.classList.add('active');
+    overlay.setAttribute('aria-hidden', 'false');
+    audio.playBoot();
+    setTimeout(() => input.focus(), 120);
+  }
+
+  function closeJarvis() {
+    overlay.classList.remove('active');
+    overlay.setAttribute('aria-hidden', 'true');
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (recognition && isListening) recognition.stop();
+    orb.classList.remove('speaking', 'listening');
+  }
+
+  function fireGravityTriplePulse() {
+    const pulseBtn = document.getElementById('pulse-btn');
+    if (!pulseBtn) return;
+    pulseBtn.click();
+    setTimeout(() => pulseBtn.click(), 220);
+    setTimeout(() => pulseBtn.click(), 440);
+  }
+
+  function renderResponse(htmlText, speechText, actions = []) {
+    audio.playConfirm();
+    responseEl.innerHTML = htmlText;
+    actionSlot.innerHTML = '';
+
+    actions.forEach((act) => {
+      if (act.href) {
+        const a = document.createElement('a');
+        a.href = act.href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = 'hud-link-btn';
+        a.textContent = act.label;
+        actionSlot.appendChild(a);
+      } else {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hud-link-btn';
+        btn.textContent = act.label;
+        btn.addEventListener('click', () => {
+          if (act.jump) {
+            closeJarvis();
+            location.hash = act.jump;
+          } else if (act.copyEmail) {
+            navigator.clipboard?.writeText(PROFILE.email);
+            statusEl.textContent = 'EMAIL COPIED TO CLIPBOARD';
+          } else if (act.triggerPulse) {
+            fireGravityTriplePulse();
+          }
+        });
+        actionSlot.appendChild(btn);
+      }
+    });
+
+    speak(speechText);
+  }
+
+  // =========================================================================
+  // SEMANTIC INTENT SCORER
+  // =========================================================================
+  function tokenize(text) {
+    const rawTokens = text
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const expanded = new Set(rawTokens);
+    rawTokens.forEach((tok) => {
+      if (SYNONYMS[tok]) expanded.add(SYNONYMS[tok]);
+    });
+    return Array.from(expanded);
+  }
+
+  function findBestMatch(query) {
+    const tokens = tokenize(query);
+    if (tokens.length === 0) return null;
+
+    let bestEntry = null;
+    let highestScore = 0;
+
+    for (const entry of KNOWLEDGE_BASE) {
+      let matches = 0;
+      for (const tok of tokens) {
+        if (entry.tags.includes(tok)) {
+          matches += 1;
+        }
+      }
+      if (matches > 0) {
+        const score = matches * entry.weight;
+        if (score > highestScore) {
+          highestScore = score;
+          bestEntry = entry;
+        }
+      }
+    }
+
+    return bestEntry;
+  }
+
+  async function handleCommand(raw) {
+    const cleaned = raw.trim();
+    if (!cleaned) return;
+
+    // 1. Check Trained Knowledge Base first
+    const match = findBestMatch(cleaned);
+    if (match) {
+      if (match.id === 'gravity_pulse') fireGravityTriplePulse();
+      renderResponse(match.answer, match.speech, match.actions || []);
+      return;
+    }
+
+   // 2. Optional Tier-2 Live LLM Serverless Bridge (when configured)
+    if (LIVE_LLM_ENDPOINT) {
+        statusEl.textContent = 'QUERYING NEURAL RELAY...';
+        try {
+            const res = await fetch(LIVE_LLM_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: cleaned })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data?.answer) {
+                    statusEl.textContent = 'ONLINE // GEMINI LINK';
+                    renderResponse(
+                        data.answer,
+                        data.speech || data.answer.replace(/<[^>]+>/g, ''),
+                        Array.isArray(data.actions) ? data.actions : []
+                    );
+                    return;
+                }
+            }
+            statusEl.textContent = 'ONLINE // READY';
+        } catch (err) {
+            statusEl.textContent = 'ONLINE // READY';
+            console.warn('LLM bridge unavailable, using local fallback.', err);
+        }
+    }
+
+    // 3. Intelligent Conversational Fallback for Open-Ended Questions
+    renderResponse(
+      `I don't have a specific module trained on <em>"${cleaned}"</em> yet—but I can brief you on <strong>who Abhisek is</strong>, <strong>whether he's currently working</strong>, <strong>why you should hire him</strong>, his <strong>leadership qualities</strong>, or <strong>HitGub</strong>.`,
+      'I am not trained on that specific question yet, but ask me who Abhisek is, whether he is currently working, why you should hire him, or about his leadership qualities.',
+      [
+        { label: 'Why Hire Abhisek?', href: null, jump: '#about' },
+        { label: 'Email Abhisek Directly ↗', href: `mailto:${PROFILE.email}` }
+      ]
+    );
+  }
+
+  // Event Bindings
+  triggerBtn?.addEventListener('click', openJarvis);
+  closeBtn?.addEventListener('click', closeJarvis);
+
+  overlay?.addEventListener('click', (e) => {
+    if (e.target === overlay) closeJarvis();
+  });
+
+  muteBtn?.addEventListener('click', () => {
+    audio.muted = !audio.muted;
+    muteBtn.textContent = audio.muted ? 'SFX: OFF' : 'SFX: ON';
+    if (audio.muted && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      orb.classList.remove('speaking');
+    }
+  });
+
+  micBtn?.addEventListener('click', () => {
+    if (!recognition) {
+      statusEl.textContent = 'VOICE INPUT UNAVAILABLE IN THIS BROWSER — TYPE BELOW';
+      return;
+    }
+    audio.playListen();
+    if (isListening) {
+      recognition.stop();
+    } else {
+      recognition.start();
+    }
+  });
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = input.value;
+    input.value = '';
+    handleCommand(val);
+  });
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const cmd = chip.getAttribute('data-cmd');
+      handleCommand(cmd);
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (overlay.classList.contains('active')) {
+        closeJarvis();
+      } else {
+        openJarvis();
+      }
+    } else if (e.key === 'Escape' && overlay.classList.contains('active')) {
+      closeJarvis();
+    }
+  });
+  // Floating Dock & Contextual "Ask Jarvis" Triggers
+  const fabBtn = document.getElementById('jarvis-fab');
+  fabBtn?.addEventListener('click', openJarvis);
+
+  document.querySelectorAll('[data-jarvis-ask]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prompt = btn.getAttribute('data-jarvis-ask');
+      openJarvis();
+      if (prompt) handleCommand(prompt);
+    });
+  });
+
+  window.askJarvis = (prompt) => {
+    openJarvis();
+    if (prompt) handleCommand(prompt);
+  };
+})();

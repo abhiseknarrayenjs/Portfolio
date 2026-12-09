@@ -1,0 +1,119 @@
+/* Hide default Windows arrow only on devices with a fine mouse/trackpad */
+@media (hover: hover) and (pointer: fine) {
+  html, body, a, button, input, [role="button"] {
+    cursor: none !important;
+  }
+}
+
+/* Central Zero-Lag Cyan Core */
+.orbital-cursor-core {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow:
+    0 0 10px rgba(56, 189, 248, 0.95),
+    0 0 22px rgba(56, 189, 248, 0.55);
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.15s ease, background 0.2s ease;
+  will-change: transform;
+}
+
+/* Spring-Lagged Outer Orbital Ring */
+.orbital-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
+  margin-top: -18px;
+  border-radius: 50%;
+  border: 1.25px solid rgba(56, 189, 248, 0.55);
+  box-shadow: inset 0 0 8px rgba(56, 189, 248, 0.08);
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0;
+  transition: opacity 0.2s ease, width 0.22s ease, height 0.22s ease, margin 0.22s ease, border-color 0.22s ease;
+  will-change: transform;
+}
+
+/* Rotating Track for the Two Opposite Satellites */
+.orbital-satellites {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: binaryOrbit 2.2s linear infinite;
+}
+
+.sat-amber,
+.sat-cyan {
+  position: absolute;
+  top: 50%;
+  width: 4.5px;
+  height: 4.5px;
+  margin-top: -2.25px;
+  border-radius: 50%;
+}
+
+/* Amber Satellite (Right Side at 0 deg) */
+.sat-amber {
+  right: -2.5px;
+  background: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.95);
+}
+
+/* Cyan Satellite (Left Side at 180 deg) */
+.sat-cyan {
+  left: -2.5px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.95);
+}
+
+/* Visible State */
+body.cursor-active .orbital-cursor-core,
+body.cursor-active .orbital-cursor-ring {
+  opacity: 1;
+}
+
+/* Interactive Hover State (Links, Buttons, Cards) */
+body.cursor-hover .orbital-cursor-ring {
+  width: 50px;
+  height: 50px;
+  margin-left: -25px;
+  margin-top: -25px;
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
+body.cursor-hover .orbital-satellites {
+  animation-duration: 1.15s;
+}
+
+/* Click Pulse Compression */
+body.cursor-pressed .orbital-cursor-ring {
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  border-color: #38bdf8;
+}
+
+@keyframes binaryOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Never show custom cursor on touch/mobile devices */
+@media (hover: none), (pointer: coarse) {
+  .orbital-cursor-core,
+  .orbital-cursor-ring {
+    display: none !important;
+  }
+}
