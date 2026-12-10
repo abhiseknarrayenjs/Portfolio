@@ -27,9 +27,17 @@ VERIFIED PROFILE DATA:
   1. First-Year Coordinator at TinkerHub CEK (organized a 3-day Python Study Jam and hosted the Useless Project 3.0 Meetup).
   2. First-Year Representative at ARCEK Community.
   3. First-Year Representative at Institution's Innovation Council (IIC).
-- Key Builds:
-  1. HitGub: A satirical Git pre-push hook and Node.js syntax-checking/containment simulation built with a teammate for TinkerHub's Useless Projects 3.0.
-  2. Interactive Astrophysics & AI Portfolio: Built with vanilla JavaScript, HTML5/CSS3, p5.js (Interstellar Gargantua wormhole & black hole physics), Web Audio API synthesis, Web Speech API voice recognition, and a Gemini serverless bridge.
+PROJECTS:
+PROJECTS:
+  1. HitGub — Pre-Push Containment Engine (Live Demo: https://hit-gub.vercel.app/ — deployed on a teammate's Vercel account):
+     - Description: A chaotic Git pre-push hook built for TinkerHub Useless Projects 3.0 that intercepts terminal pushes, freezes the CLI, and holds the codebase hostage in a full-screen browser containment lockdown until the developer survives a multi-stage security gauntlet.
+     - Problem & Satirical Solution: Because pushing code to GitHub is too calm and peaceful, HitGub sounds an oscillating Web Audio siren, flashes emergency strobe red, and runs a 5-step containment workflow:
+       (1) git push triggers .git/hooks/pre-push and freezes the terminal;
+       (2) a server.js / Python backend scans staged diffs for syntax bugs and launches the Hostage UI;
+       (3) Browser Hostage Gauntlet: Stage 0 (5-Click Bypass), Stage 1 (Number Cipher dynamic math), Stage 2 (Threat CAPTCHA), Stage 3 (Penance Protocol — typing an apology ritual 3 times consecutively);
+       (4) Final Verdict Engine: either shames real syntax bugs via POST /abort (terminal exit 1) or reveals no errors existed in the first place via POST /resume (terminal exit 0).
+     - Tech Stack: JavaScript, HTML5, CSS3, Python; Node.js standard modules (http, fs, child_process, path), Web Audio API, Web Speech API; Git Pre-push Hooks, VS Code / Antigravity IDE, Google Chrome.
+  2. Interactive Astrophysics & AI Portfolio (Live: https://portfolio-sigma-pied-23.vercel.app): Built with vanilla JavaScript, HTML5/CSS3, p5.js Gargantua gravitational lensing simulation, Web Audio/Speech API, and a Vercel serverless Gemini bridge.
   3. Sanjeevani CareVoice AI: Local-language healthcare voice assistant concept built during Realm Hack '26 (24-hour hackathon at CEK).
 - Technical Stack & Certifications: Python, JavaScript, Node.js, HTML5, CSS3, p5.js, Web Audio/Speech APIs, Git/GitHub, Google Colab, Vercel. Certified in Google Prompting Essentials and Google AI Essentials (Coursera).
 - Links:

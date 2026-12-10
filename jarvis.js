@@ -65,19 +65,40 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
         { label: 'LinkedIn ↗', href: PROFILE.linkedin }
       ]
     },
-    {
-      id: 'hitgub',
-      tags: ['hitgub', 'project', 'projects', 'hackathon', 'useless', 'git', 'hook', 'built', 'build', 'work', 'portfolio'],
-      weight: 1.2,
-      answer:
-        '<strong>HitGub</strong> is Abhisek\'s flagship build from TinkerHub\'s <em>Useless Projects 3.0</em> hackathon—a satirical Git <code>pre-push</code> hook and Node.js syntax-checking containment tool that catches broken JavaScript before it can ever be pushed to a repo. You can test a live simulation of it right in the <strong>Selected Work</strong> section.',
-      speech:
-        'HitGub is Abhisek\'s flagship hackathon build from TinkerHub Useless Projects 3.0. It is a satirical Git pre-push hook and Node JS syntax-checking containment tool that blocks broken code before it reaches a repository.',
-      actions: [
-        { label: 'Test HitGub Sandbox', jump: '#work' },
-        { label: 'GitHub ↗', href: PROFILE.github }
-      ]
-    },
+    
+ {
+    id: 'hitgub',
+    tags: [
+      'hitgub',
+      'hit-gub',
+      'this build',
+      'build',
+      'pre-push',
+      'hook',
+      'containment',
+      'hostage',
+      'gauntlet',
+      'useless',
+      'workflow',
+      'architecture',
+      'captcha',
+      'penance'
+    ],
+    weight: 1.6,
+    answer: `
+      <strong>HitGub — Pre-Push Containment Engine</strong><br><br>
+      <strong>Project Description:</strong> A chaotic Git pre-push hook that intercepts your normal terminal push, holds your codebase hostage, and triggers a full-screen emergency containment lockdown in your browser. Developers must complete a series of high-stress security trials and compliance tests before their code is permitted into production.<br><br>
+      <strong>The Problem (that doesn't exist):</strong> Pushing code to GitHub is too calm, peaceful, and uneventful. Developers are not forced to suffer through synthetic emergencies, prove their humanity through distorted CAPTCHAs, or publicly repent for their messy coding sins before uploading files.<br><br>
+      <strong>The Solution (that nobody asked for):</strong> A hostile gatekeeper that sounds an oscillating siren, flashes emergency strobe red across the viewport, and runs a 5-step containment workflow: <strong>1)</strong> <code>git push</code> triggers <code>.git/hooks/pre-push</code> and freezes the terminal; <strong>2)</strong> a <code>server.js</code> / Python backend scans staged diffs and launches the Hostage UI; <strong>3)</strong> the developer clears the <strong>4-Stage Browser Gauntlet</strong> (5-Click Bypass, Number Cipher math, Threat CAPTCHA, and 3x Apology Penance Protocol); and <strong>4)</strong> the <strong>Final Verdict Engine</strong> either shames real syntax bugs via <code>POST /abort</code> (exit <code>1</code>) or reveals there were zero errors via <code>POST /resume</code> (exit <code>0</code>).<br><br>
+      <strong>Technical Stack:</strong> JavaScript, HTML5, CSS3, Python &bull; Node.js standard modules (<code>http</code>, <code>fs</code>, <code>child_process</code>, <code>path</code>), Web Audio API, Web Speech API &bull; Git Pre-push Hooks, VS Code / Antigravity IDE, Google Chrome.
+    `,
+    speech:
+      'HitGub is a chaotic Git pre-push hook that intercepts your terminal push, holds your codebase hostage, and triggers a full-screen emergency containment lockdown in your browser. Because pushing code to GitHub is far too calm and peaceful, HitGub sounds an oscillating siren, flashes strobe red, and forces you through a four-stage browser gauntlet: a five-click panic bypass, sequence math cipher, distorted threat CAPTCHA, and a three-times apology typing ritual—before the verdict engine either shames real syntax bugs or reveals there were no errors in the first place. It is built with JavaScript, HTML5, CSS3, Python, Node.js core modules, and the Web Audio and Web Speech APIs.',
+    actions: [
+      { label: 'Live Demo (Vercel) ↗', href: 'https://hit-gub.vercel.app/' },
+      { label: 'Try Sandbox Below', jump: '#work' }
+    ]
+  },
     {
       id: 'tech_stack',
       tags: ['skill', 'skills', 'stack', 'tech', 'technology', 'languages', 'programming', 'code', 'coding', 'python', 'javascript', 'node', 'p5', 'tools'],
