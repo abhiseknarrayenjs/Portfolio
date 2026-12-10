@@ -33,6 +33,7 @@
   <script src="hero.js" defer></script>
   <script src="jarvis.js" defer></script>
   <script src="hitgub.js" defer></script>
+  <script src="python-lab.js" defer></script>
   <script src="motion.js" defer></script>
   <script src="cursor.js" defer></script>
 </head>
@@ -48,6 +49,7 @@
         <a href="#work">Work</a>
         <a href="#leadership">Leadership</a>
         <a href="#about">About</a>
+        <a href="#python-lab">Python Lab</a>
       </nav>
       <button id="jarvis-trigger" class="jarvis-pill" type="button" title="Launch Jarvis HUD (Ctrl + K)">
         <span class="pulse-dot"></span>
@@ -373,7 +375,90 @@
       </div>
     </div>
   </section>
+<!-- ================= SECTION 04: LIVE PYTHON SANDBOX ================= -->
+  <section id="python-lab" class="section-shell">
+    <div class="section-header">
+      <span class="section-kicker">04 // INTERACTIVE PYTHON COMPILER</span>
+      <h2 class="section-title">Live Python Sandbox &amp; AI Debugger</h2>
+      <p class="section-desc">
+        Write and run real Python 3 directly in your browser. If your code hits an error, J.A.R.V.I.S. diagnoses the traceback and generates a one-click fix.
+      </p>
+    </div>
 
+    <div class="py-preset-bar" role="group" aria-label="Python starter templates">
+      <span class="py-preset-label">LOAD SAMPLE:</span>
+      <button type="button" class="py-preset-btn active" data-py-preset="astrophysics">
+        Escape Velocity (Physics)
+      </button>
+      <button type="button" class="py-preset-btn" data-py-preset="ai-data">
+        AI Dataset Filter
+      </button>
+      <button type="button" class="py-preset-btn" data-py-preset="bug-demo">
+        Bug Demo (Test J.A.R.V.I.S. Fix)
+      </button>
+    </div>
+
+    <div class="py-lab-grid">
+      <!-- Left Pane: Code Editor -->
+      <div class="terminal-window py-editor-pane">
+        <div class="terminal-bar">
+          <div class="window-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="terminal-title">sandbox.py — Python 3.12 (WASM)</span>
+          <span id="py-engine-status" class="hook-badge">ENGINE: STANDBY</span>
+        </div>
+
+        <textarea
+          id="py-code-input"
+          class="py-code-editor"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-label="Python code editor"
+        ></textarea>
+
+        <div class="py-editor-actions">
+          <button type="button" id="py-run-btn" class="btn btn-primary">
+            ▶ Run Python (Ctrl+Enter)
+          </button>
+          <button type="button" id="py-clear-btn" class="btn py-btn-ghost">
+            Clear Output
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Pane: Live Output & J.A.R.V.I.S. Debugger -->
+      <div class="terminal-window py-output-pane">
+        <div class="terminal-bar">
+          <div class="window-dots">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <span class="terminal-title">stdout / stderr // live output</span>
+          <span id="py-exec-status" class="hook-badge">IDLE</span>
+        </div>
+
+        <pre id="py-output-console" class="py-output-console">Click "Run Python" to execute sandbox.py in your browser...</pre>
+
+        <div id="py-jarvis-panel" class="py-jarvis-panel" hidden>
+          <div class="py-jarvis-header">
+            <span class="py-jarvis-badge">J.A.R.V.I.S. // ERROR DIAGNOSTIC</span>
+            <span id="py-jarvis-mode" class="py-jarvis-mode">ANALYZING...</span>
+          </div>
+          <p id="py-jarvis-explanation" class="py-jarvis-text"></p>
+          <pre id="py-jarvis-fix-preview" class="py-jarvis-code" hidden></pre>
+          <button type="button" id="py-apply-fix-btn" class="btn btn-jarvis-inline" hidden>
+            <span class="pulse-dot"></span>
+            <span>Apply Fix to Editor</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
     <div class="footer-left">

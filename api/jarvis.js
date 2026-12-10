@@ -8,7 +8,63 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'GEMINI_API_KEY not configured' });
   }
 
-  const { query } = req.body || {};
+  const { query, mode, code, error } = req.body || {};
+
+  // Mode 1: Python Sandbox Error Diagnosis & Auto-Fix
+  if (mode === 'python_debug') {
+    if (!code || !error) {
+      return res.status(400).json({ error: 'Code and error traceback are required' });
+    }
+
+    const debugPrompt = `You are J.A.R.V.I.S., an encouraging Python mentor inside Abhisek Narrayen J.S.'s portfolio sandbox.
+A visitor ran this Python 3 code:
+\`\`\`python
+${String(code).slice(0, 2500)}
+\`\`\`
+
+It failed with this traceback:
+\`\`\`text
+${String(error).slice(0, 1200)}
+\`\`\`
+
+Return ONLY valid JSON with two keys:
+- "explanation": 1-2 crisp, beginner-friendly sentences explaining what caused the error and how to fix it.
+- "fixedCode": the complete, working corrected Python 3 code (no markdown fences).`;
+
+    try {
+      const debugRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: debugPrompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json'
+            }
+          })
+        }
+      );
+
+      if (!debugRes.ok) {
+        return res.status(502).json({ error: 'Upstream Gemini debug error' });
+      }
+
+      const debugData = await debugRes.json();
+      const rawDebug = debugData?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsedDebug = JSON.parse(rawDebug);
+
+      return res.status(200).json({
+        explanation: parsedDebug.explanation || '',
+        fixedCode: parsedDebug.fixedCode || ''
+      });
+    } catch (err) {
+      return res.status(500).json({ error: 'Failed to diagnose Python error' });
+    }
+  }
+
+  // Mode 2: Standard Portfolio Q&A
   if (!query || typeof query !== 'string' || !query.trim()) {
     return res.status(400).json({ error: 'Query is required' });
   }
@@ -28,7 +84,6 @@ VERIFIED PROFILE DATA:
   2. First-Year Representative at ARCEK Community.
   3. First-Year Representative at Institution's Innovation Council (IIC).
 PROJECTS:
-PROJECTS:
   1. HitGub — Pre-Push Containment Engine (Live Demo: https://hit-gub.vercel.app/ — deployed on a teammate's Vercel account):
      - Description: A chaotic Git pre-push hook built for TinkerHub Useless Projects 3.0 that intercepts terminal pushes, freezes the CLI, and holds the codebase hostage in a full-screen browser containment lockdown until the developer survives a multi-stage security gauntlet.
      - Problem & Satirical Solution: Because pushing code to GitHub is too calm and peaceful, HitGub sounds an oscillating Web Audio siren, flashes emergency strobe red, and runs a 5-step containment workflow:
@@ -39,6 +94,7 @@ PROJECTS:
      - Tech Stack: JavaScript, HTML5, CSS3, Python; Node.js standard modules (http, fs, child_process, path), Web Audio API, Web Speech API; Git Pre-push Hooks, VS Code / Antigravity IDE, Google Chrome.
   2. Interactive Astrophysics & AI Portfolio (Live: https://portfolio-sigma-pied-23.vercel.app): Built with vanilla JavaScript, HTML5/CSS3, p5.js Gargantua gravitational lensing simulation, Web Audio/Speech API, and a Vercel serverless Gemini bridge.
   3. Sanjeevani CareVoice AI: Local-language healthcare voice assistant concept built during Realm Hack '26 (24-hour hackathon at CEK).
+  4. Live Python Sandbox & AI Debugger (Section 04 on this portfolio): Browser-based Python 3.12 WebAssembly compiler powered by Pyodide where visitors write and execute Python code live while J.A.R.V.I.S. diagnoses tracebacks and generates one-click code fixes.
 - Technical Stack & Certifications: Python, JavaScript, Node.js, HTML5, CSS3, p5.js, Web Audio/Speech APIs, Git/GitHub, Google Colab, Vercel. Certified in Google Prompting Essentials and Google AI Essentials (Coursera).
 - Links:
   - GitHub: https://github.com/abhiseknarrayenjs
