@@ -37,6 +37,20 @@
   <script src="cursor.js" defer></script>
 </head>
 <body class="wormhole-active">
+  <!-- Cinematic Hyper-Warp Arrival Overlay -->
+  <div id="warp-gate" aria-hidden="true">
+    <canvas id="warp-canvas"></canvas>
+    <div id="warp-flash" class="warp-flash"></div>
+    <div class="warp-hud">
+      <div class="warp-kicker">AN.JS // QUANTUM TELEMETRY</div>
+      <div id="warp-velocity" class="warp-velocity">0.00c</div>
+      <div id="warp-status" class="warp-status">INITIALIZING RELATIVISTIC TRAJECTORY...</div>
+      <div class="warp-bar-track">
+        <div id="warp-bar-fill" class="warp-bar-fill"></div>
+      </div>
+      <button type="button" id="warp-skip-btn" class="warp-skip-btn">SKIP WARP &rarr;</button>
+    </div>
+  </div>
   <script>setTimeout(() => document.body.classList.remove('wormhole-active'), 4500);</script>
   <!-- ==================== HERO SECTION ==================== -->
   <section id="hero" class="hero">
@@ -64,14 +78,10 @@
         <span class="mono-tag">TINKERHUB CEK FIRST YEAR COORDINATOR</span>
       </div>
 
-      <h1 class="hero-title">
+     <h1 class="hero-title">
         <span class="gradient-text">Abhisek Narrayen J.S.</span>
       </h1>
-
-      <p class="hero-subtitle">
-        First-year Artificial Intelligence &amp; Data Science student at College of Engineering Karunagappally (KTU), based in Thiruvananthapuram—building interactive web tools, browser AI/audio interfaces, and developer utilities like HitGub.
-      </p>
-
+      <p class="hero-subtitle">A Student of Myself</p>
       <div class="hero-actions">
         <a href="#work" class="btn btn-primary">Explore Selected Work</a>
         <button type="button" id="pulse-btn" class="btn btn-secondary">Trigger Gravity Pulse</button>
@@ -103,7 +113,7 @@
   <section id="work" class="section-shell">
     <div class="section-header">
       <span class="section-kicker">01 // FEATURED BUILD</span>
-      <h2 class="section-title">Interactive Project Sandbox</h2>
+      <h2 class="section-title">A Student of Myself</h2>
       <p class="section-desc">
         Instead of a static screenshot, test my hackathon build right here. Trigger a simulated <code>git push</code> below to see how <strong>HitGub</strong> intercepts broken syntax before it ever hits a repository.
       </p>
