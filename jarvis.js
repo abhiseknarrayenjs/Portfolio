@@ -564,3 +564,245 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
     if (prompt) handleCommand(prompt);
   };
 })();
+/* ================= J.A.R.V.I.S. BLACK & CRIMSON CORE ENGINE ================= */
+(() => {
+  // 1. Replace any previous core stage cleanly so there is never a duplicate orb
+  document.querySelectorAll('.jarvis-core-stage').forEach((el) => el.remove());
+
+  function mountSingleCrimsonCore() {
+    const modal =
+      document.getElementById('jarvis-modal') ||
+      document.querySelector('.jarvis-modal') ||
+      document.querySelector('[role="dialog"]');
+
+    if (!modal) return null;
+
+    // Locate and hide the original "10101 / SYSTEM STANDBY" blue orb container
+    const legacyOrb =
+      modal.querySelector('.jarvis-orb, .jarvis-visualizer, .orb-container, .visualizer-wrap, #jarvis-orb') ||
+      Array.from(modal.querySelectorAll('div')).find((div) => {
+        const txt = (div.textContent || '').trim();
+        return (
+          div.children.length <= 4 &&
+          (txt.includes('SYSTEM STANDBY') || txt.includes('10101')) &&
+          !div.querySelector('input')
+        );
+      });
+
+    const stage = document.createElement('div');
+    stage.className = 'jarvis-core-stage';
+    stage.innerHTML = `
+      <div class="jarvis-core-ring-box">
+        <canvas id="jarvis-core-canvas"></canvas>
+      </div>
+      <div id="jarvis-core-state" class="jarvis-core-state-tag">SYSTEM STANDBY // ONLINE</div>
+    `;
+
+    if (legacyOrb && legacyOrb.parentElement) {
+      legacyOrb.style.display = 'none';
+      legacyOrb.parentElement.insertBefore(stage, legacyOrb);
+    } else {
+      const card =
+        modal.querySelector('.jarvis-modal-card, .jarvis-window, .jarvis-panel, .modal-content') ||
+        modal;
+      const header = card.querySelector('.jarvis-header, header');
+      if (header && header.nextSibling) {
+        card.insertBefore(stage, header.nextSibling);
+      } else {
+        card.prepend(stage);
+      }
+    }
+
+    return document.getElementById('jarvis-core-canvas');
+  }
+
+  const canvas = mountSingleCrimsonCore();
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const stateLabel = document.getElementById('jarvis-core-state');
+
+  function resizeCore() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = canvas.parentElement ? canvas.parentElement.clientWidth : 156;
+    canvas.width = Math.floor(size * dpr);
+    canvas.height = Math.floor(size * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCore();
+  window.addEventListener('resize', resizeCore);
+
+  // Concentric dark-crimson & scarlet orbital arcs on pitch black
+  const crimsonArcs = [
+    { rFrac: 0.42, start: 0.2, len: 1.5, speed: 0.58, width: 1.4, alpha: 0.72 },
+    { rFrac: 0.48, start: 2.3, len: 2.2, speed: -0.45, width: 1.9, alpha: 0.85 },
+    { rFrac: 0.54, start: 4.0, len: 1.2, speed: 0.70, width: 1.3, alpha: 0.65 },
+    { rFrac: 0.60, start: 0.7, len: 3.5, speed: -0.36, width: 2.5, alpha: 0.92 },
+    { rFrac: 0.65, start: 3.0, len: 2.6, speed: 0.50, width: 2.8, alpha: 0.96 },
+    { rFrac: 0.71, start: 1.4, len: 1.7, speed: -0.62, width: 1.5, alpha: 0.75 },
+    { rFrac: 0.86, start: 0.5, len: 2.0, speed: -0.32, width: 1.5, alpha: 0.75 },
+    { rFrac: 0.93, start: 2.8, len: 2.3, speed: 0.28, width: 1.3, alpha: 0.60 }
+  ];
+
+  let currentMode = 'idle';
+  let smoothAmp = 1.0;
+  let smoothSpeed = 1.0;
+
+  window.setJarvisCoreMode = (mode) => {
+    currentMode = mode;
+    if (stateLabel) {
+      stateLabel.textContent =
+        mode === 'speaking'
+          ? 'VOCAL OUTPUT // ACTIVE'
+          : mode === 'thinking'
+          ? 'NEURAL SYNC // PROCESSING'
+          : 'SYSTEM STANDBY // ONLINE';
+    }
+  };
+
+  // Pulse automatically whenever a new message renders in the modal
+  const modalRoot = canvas.closest('#jarvis-modal, .jarvis-modal, [role="dialog"]') || document.body;
+  const observer = new MutationObserver(() => {
+    window.setJarvisCoreMode('speaking');
+    clearTimeout(window._jarvisModeTimer);
+    window._jarvisModeTimer = setTimeout(() => {
+      window.setJarvisCoreMode('idle');
+    }, 2400);
+  });
+  observer.observe(modalRoot, { childList: true, subtree: true });
+
+  function drawCrimsonWaveLoop(cx, cy, baseR, time, ampScale, phaseOffset, strokeStyle, lineWidth, blur) {
+    const segments = 140;
+    ctx.save();
+    ctx.beginPath();
+
+    for (let i = 0; i <= segments; i++) {
+      const theta = (i / segments) * Math.PI * 2;
+      const wave =
+        Math.sin(theta * 2 + time * 1.45 + phaseOffset) * 0.056 * ampScale +
+        Math.cos(theta * 3 - time * 1.95 + phaseOffset * 1.3) * 0.042 * ampScale +
+        Math.sin(theta * 5 + time * 2.6) * 0.014 * ampScale;
+
+      const r = baseR * (1 + wave);
+      const x = cx + Math.cos(theta) * r;
+      const y = cy + Math.sin(theta) * r;
+
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+
+    ctx.closePath();
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = lineWidth;
+    if (blur > 0) {
+      ctx.shadowColor = '#FE1A52';
+      ctx.shadowBlur = blur;
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const t0 = performance.now();
+
+  function renderCore(now) {
+    if (!document.hidden) {
+      const t = (now - t0) * 0.001;
+      const w = canvas.clientWidth || 156;
+      const h = canvas.clientHeight || 156;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const maxR = Math.min(cx, cy) * 0.94;
+
+      const isSpeaking =
+        currentMode === 'speaking' ||
+        (typeof window.speechSynthesis !== 'undefined' && window.speechSynthesis.speaking);
+
+      const targetAmp = isSpeaking ? 2.1 : currentMode === 'thinking' ? 1.55 : 1.0;
+      const targetSpeed = isSpeaking ? 1.85 : currentMode === 'thinking' ? 2.4 : 1.0;
+      smoothAmp += (targetAmp - smoothAmp) * 0.08;
+      smoothSpeed += (targetSpeed - smoothSpeed) * 0.08;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Deep blood-crimson ambient glow around pitch-black void
+      const crimsonGlow = ctx.createRadialGradient(cx, cy, maxR * 0.34, cx, cy, maxR * 0.82);
+      crimsonGlow.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      crimsonGlow.addColorStop(0.55, 'rgba(254, 26, 82, 0.22)');
+      crimsonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = crimsonGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, maxR * 0.84, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Rotating crimson orbital arcs
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (const arc of crimsonArcs) {
+        const r = maxR * arc.rFrac;
+        const a0 = arc.start + t * arc.speed * smoothSpeed;
+        ctx.strokeStyle =
+          arc.width > 2.2
+            ? `rgba(255, 77, 109, ${arc.alpha})`
+            : `rgba(254, 26, 82, ${arc.alpha})`;
+        ctx.lineWidth = arc.width;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, a0, a0 + arc.len);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. Dark ruby secondary harmonic wave
+      const coreR = maxR * 0.77;
+      drawCrimsonWaveLoop(
+        cx,
+        cy,
+        coreR * 0.985,
+        t * smoothSpeed,
+        smoothAmp * 1.12,
+        1.2,
+        'rgba(153, 12, 48, 0.9)',
+        3.2,
+        0
+      );
+
+      // 4. Blazing Crimson (#FE1A52) outer plasma ring + rose-white inner filament
+      drawCrimsonWaveLoop(
+        cx,
+        cy,
+        coreR,
+        t * smoothSpeed,
+        smoothAmp,
+        0,
+        'rgba(254, 26, 82, 0.42)',
+        9.0,
+        22
+      );
+      drawCrimsonWaveLoop(
+        cx,
+        cy,
+        coreR,
+        t * smoothSpeed,
+        smoothAmp,
+        0,
+        '#FE1A52',
+        3.6,
+        14
+      );
+      drawCrimsonWaveLoop(
+        cx,
+        cy,
+        coreR,
+        t * smoothSpeed,
+        smoothAmp,
+        0,
+        'rgba(255, 224, 232, 0.95)',
+        1.4,
+        0
+      );
+    }
+
+    requestAnimationFrame(renderCore);
+  }
+
+  requestAnimationFrame(renderCore);
+})();
