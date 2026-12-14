@@ -188,7 +188,7 @@
 
   function decodeHeroTypography() {
     const targets = document.querySelectorAll(
-      '.hero .eyebrow .mono-tag:first-child, .hero .hero-title span, .hero .hero-subtitle'
+      '.hero .eyebrow .mono-tag:first-child, .hero .hero-title span, .hero .hero-role'
     );
 
     targets.forEach((el, groupIdx) => {
