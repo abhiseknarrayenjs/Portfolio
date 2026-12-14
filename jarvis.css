@@ -385,25 +385,27 @@
   0% { transform: scale(1); opacity: 0.7; }
   100% { transform: scale(1.16, 1.32); opacity: 0; }
 }
-//* ================= J.A.R.V.I.S. FULL BLACK & CRIMSON RED OVERRIDE ================= */
+/* ================= J.A.R.V.I.S. FULL BLACK & CRIMSON THEME ================= */
 
-/* 1. Top Navbar "JARVIS // ONLINE Ctrl K" Button */
+/* 1. Navbar Trigger Pill ("JARVIS // ONLINE Ctrl K") */
 #jarvis-trigger,
-.jarvis-pill {
-  background: rgba(14, 4, 8, 0.88) !important;
-  border: 1px solid rgba(254, 26, 82, 0.48) !important;
+.jarvis-pill,
+[id*="jarvis-trigger" i] {
+  background: rgba(14, 3, 7, 0.9) !important;
+  border: 1px solid rgba(254, 26, 82, 0.5) !important;
   color: #ffe4ec !important;
-  box-shadow: 0 0 18px rgba(254, 26, 82, 0.22) !important;
+  box-shadow: 0 0 18px rgba(254, 26, 82, 0.25) !important;
 }
 
 #jarvis-trigger:hover,
 .jarvis-pill:hover {
-  background: rgba(32, 7, 16, 0.95) !important;
+  background: rgba(34, 6, 15, 0.96) !important;
   border-color: #fe1a52 !important;
-  box-shadow: 0 0 26px rgba(254, 26, 82, 0.45) !important;
+  box-shadow: 0 0 26px rgba(254, 26, 82, 0.5) !important;
 }
 
-#jarvis-trigger .pulse-dot {
+#jarvis-trigger .pulse-dot,
+.jarvis-pill .pulse-dot {
   background: #fe1a52 !important;
   box-shadow: 0 0 10px #fe1a52 !important;
 }
@@ -411,56 +413,74 @@
 #jarvis-trigger .shortcut-badge,
 .jarvis-pill kbd {
   background: rgba(254, 26, 82, 0.16) !important;
-  border: 1px solid rgba(254, 26, 82, 0.4) !important;
-  color: #ff85a2 !important;
+  border: 1px solid rgba(254, 26, 82, 0.42) !important;
+  color: #ff6b93 !important;
 }
 
-/* 2. Modal Backdrop & Main Container */
+/* 2. Modal Overlay & Main Obsidian-Crimson Card */
+[id*="jarvis" i][class*="overlay" i],
+[id*="jarvis" i][class*="modal" i],
+[id*="jarvis" i][class*="backdrop" i],
 #jarvis-modal,
-.jarvis-modal {
-  background: rgba(2, 1, 2, 0.84) !important;
+#jarvis-overlay,
+.jarvis-modal,
+.jarvis-overlay {
+  --accent: #fe1a52 !important;
+  --accent-color: #fe1a52 !important;
+  --primary: #fe1a52 !important;
+  --cyan: #fe1a52 !important;
+  --jarvis-accent: #fe1a52 !important;
+  background: rgba(2, 1, 2, 0.86) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
 }
 
-#jarvis-modal .jarvis-modal-card,
-#jarvis-modal .jarvis-window,
-#jarvis-modal .jarvis-panel,
-#jarvis-modal .modal-content,
-.jarvis-modal-card {
-  background: radial-gradient(circle at 50% 22%, #16040a 0%, #070204 58%, #030102 100%) !important;
-  border: 1px solid rgba(254, 26, 82, 0.45) !important;
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.95), 0 0 50px rgba(254, 26, 82, 0.2) !important;
-  color: #f8fafc !important;
+[id*="jarvis" i] [class*="card" i],
+[id*="jarvis" i] [class*="window" i],
+[id*="jarvis" i] [class*="panel" i],
+[id*="jarvis" i] [class*="dialog" i],
+[id*="jarvis" i] [class*="container" i],
+[id*="jarvis" i] [class*="box" i],
+.jarvis-modal-card,
+.jarvis-window,
+.jarvis-panel {
+  background: radial-gradient(circle at 50% 24%, #140308 0%, #060103 58%, #030102 100%) !important;
+  border-color: rgba(254, 26, 82, 0.36) !important;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.96), 0 0 48px rgba(254, 26, 82, 0.16) !important;
 }
 
-/* 3. Modal Header ("J.A.R.V.I.S. // PORTFOLIO INTELLIGENCE", SFX, ESC) */
-#jarvis-modal .jarvis-header,
-#jarvis-modal header {
-  border-bottom: 1px solid rgba(254, 26, 82, 0.22) !important;
-  color: #ff4d79 !important;
+/* 3. Top Header Bar ("J.A.R.V.I.S. // PORTFOLIO INTELLIGENCE", SFX: ON, ESC) */
+[id*="jarvis" i] header,
+[id*="jarvis" i] [class*="header" i],
+.jarvis-header {
+  background: transparent !important;
+  border-bottom: 1px solid rgba(254, 26, 82, 0.2) !important;
 }
 
-#jarvis-modal .jarvis-header *,
-#jarvis-modal .jarvis-title {
-  color: #ff4d79 !important;
+[id*="jarvis" i] header *,
+[id*="jarvis" i] [class*="header" i] *,
+.jarvis-header * {
+  color: #fe1a52 !important;
 }
 
-#jarvis-modal .jarvis-header .status-dot,
-#jarvis-modal .jarvis-header .pulse-dot {
+[id*="jarvis" i] header [class*="dot" i],
+[id*="jarvis" i] [class*="header" i] [class*="dot" i],
+.jarvis-header .pulse-dot,
+.jarvis-header .status-dot {
   background: #fe1a52 !important;
-  box-shadow: 0 0 10px #fe1a52 !important;
+  box-shadow: 0 0 12px #fe1a52 !important;
 }
 
-#jarvis-modal .jarvis-header button,
-#jarvis-modal .sfx-btn,
-#jarvis-modal .esc-btn {
-  background: rgba(22, 6, 12, 0.9) !important;
+[id*="jarvis" i] header button,
+[id*="jarvis" i] [class*="header" i] button,
+.jarvis-header button {
+  background: #120408 !important;
   border: 1px solid rgba(254, 26, 82, 0.35) !important;
-  color: #fda4af !important;
+  color: #f4a2b8 !important;
 }
 
-#jarvis-modal .jarvis-header button:hover {
+[id*="jarvis" i] header button:hover,
+[id*="jarvis" i] [class*="header" i] button:hover {
   border-color: #fe1a52 !important;
   color: #ffffff !important;
 }
@@ -468,24 +488,28 @@
 /* 4. Single Unified Black & Crimson Core Visualizer */
 .jarvis-core-stage {
   position: relative;
-  width: 176px;
-  margin: 0.4rem auto 0.9rem;
+  width: 220px;
+  margin: 0.35rem auto 0.85rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .jarvis-core-ring-box {
   position: relative;
-  width: 156px;
-  height: 156px;
-  border-radius: 50%;
-  background: radial-gradient(circle at center, #000000 62%, rgba(254, 26, 82, 0.1) 86%, transparent 100%);
+  width: 200px;
+  height: 164px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 #jarvis-core-canvas {
@@ -495,112 +519,117 @@
 }
 
 .jarvis-core-state-tag {
-  margin-top: 0.45rem;
+  margin-top: 0.2rem;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
-  color: #ff4d79;
+  line-height: 1.45;
+  letter-spacing: 0.22em;
+  color: #ff2e63 !important;
   text-transform: uppercase;
-  text-shadow: 0 0 12px rgba(254, 26, 82, 0.75);
+  text-shadow: 0 0 12px rgba(254, 26, 82, 0.7);
   text-align: center;
 }
 
-/* 5. Chat Messages & Highlighted Keywords (Replaces all Blue Links/Spans) */
-#jarvis-modal .jarvis-messages,
-#jarvis-modal .chat-log,
-#jarvis-modal .jarvis-body {
-  background: rgba(5, 2, 3, 0.72) !important;
-  border-color: rgba(254, 26, 82, 0.2) !important;
+/* 5. Chat Card & Crimson Keyword Highlights */
+[id*="jarvis" i] [class*="message" i],
+[id*="jarvis" i] [class*="msg" i],
+[id*="jarvis" i] [class*="log" i],
+[id*="jarvis" i] [class*="feed" i],
+[id*="jarvis" i] [class*="output" i],
+.jarvis-messages,
+.jarvis-msg {
+  background: rgba(11, 2, 5, 0.88) !important;
+  border-color: rgba(254, 26, 82, 0.26) !important;
+  color: #f8fafc !important;
 }
 
-#jarvis-modal .jarvis-msg,
-#jarvis-modal .message {
-  background: rgba(16, 5, 9, 0.85) !important;
-  border: 1px solid rgba(254, 26, 82, 0.24) !important;
-  color: #f1f5f9 !important;
-}
-
-#jarvis-modal .jarvis-msg.user,
-#jarvis-modal .message.user {
-  background: rgba(254, 26, 82, 0.16) !important;
-  border-color: rgba(254, 26, 82, 0.5) !important;
-}
-
-#jarvis-modal a,
-#jarvis-modal strong,
-#jarvis-modal .highlight,
-#jarvis-modal .accent,
-#jarvis-modal span[style*="color"] {
-  color: #ff3b6b !important;
+[id*="jarvis" i] [class*="msg" i] a,
+[id*="jarvis" i] [class*="msg" i] strong,
+[id*="jarvis" i] [class*="msg" i] b,
+[id*="jarvis" i] [class*="msg" i] span,
+[id*="jarvis" i] [class*="message" i] a,
+[id*="jarvis" i] [class*="message" i] strong,
+[id*="jarvis" i] [class*="message" i] span,
+.jarvis-msg a,
+.jarvis-msg strong,
+.jarvis-msg span,
+.jarvis-highlight {
+  color: #fe1a52 !important;
 }
 
 /* 6. Quick Prompt Pills ("Who is Abhisek?", "Leadership", etc.) */
-#jarvis-modal .jarvis-chips button,
-#jarvis-modal .chip-btn,
-#jarvis-modal .prompt-chip,
-#jarvis-modal .quick-prompts button {
-  background: rgba(18, 5, 10, 0.92) !important;
-  border: 1px solid rgba(254, 26, 82, 0.32) !important;
-  color: #fecdd3 !important;
-  transition: all 0.2s ease !important;
+[id*="jarvis" i] [class*="chip" i],
+[id*="jarvis" i] [class*="prompt" i] button,
+[id*="jarvis" i] [class*="suggestion" i] button,
+[id*="jarvis" i] [class*="quick" i] button,
+.jarvis-chips button {
+  background: #120408 !important;
+  border: 1px solid rgba(254, 26, 82, 0.3) !important;
+  color: #f4a2b8 !important;
+  box-shadow: none !important;
 }
 
-#jarvis-modal .jarvis-chips button:hover,
-#jarvis-modal .chip-btn:hover,
-#jarvis-modal .prompt-chip:hover,
-#jarvis-modal .quick-prompts button:hover {
-  background: rgba(254, 26, 82, 0.2) !important;
+[id*="jarvis" i] [class*="chip" i]:hover,
+[id*="jarvis" i] [class*="prompt" i] button:hover,
+[id*="jarvis" i] [class*="quick" i] button:hover,
+.jarvis-chips button:hover {
+  background: rgba(254, 26, 82, 0.18) !important;
   border-color: #fe1a52 !important;
   color: #ffffff !important;
-  box-shadow: 0 0 14px rgba(254, 26, 82, 0.32) !important;
+  box-shadow: 0 0 14px rgba(254, 26, 82, 0.3) !important;
 }
 
-/* 7. Input Bar, Mic Button & RUN Button */
-#jarvis-modal input,
-#jarvis-modal textarea {
-  background: #070204 !important;
-  border: 1px solid rgba(254, 26, 82, 0.36) !important;
+/* 7. Bottom Input Bar, Mic Icon & Solid Crimson RUN Button */
+[id*="jarvis" i] input,
+[id*="jarvis" i] textarea {
+  background: #0b0205 !important;
+  border: 1px solid rgba(254, 26, 82, 0.32) !important;
   color: #ffffff !important;
 }
 
-#jarvis-modal input:focus,
-#jarvis-modal textarea:focus {
+[id*="jarvis" i] input::placeholder {
+  color: #8c5866 !important;
+}
+
+[id*="jarvis" i] input:focus,
+[id*="jarvis" i] textarea:focus {
   border-color: #fe1a52 !important;
   box-shadow: 0 0 0 2px rgba(254, 26, 82, 0.22) !important;
   outline: none !important;
 }
 
-#jarvis-modal #jarvis-mic-btn,
-#jarvis-modal .mic-btn,
-#jarvis-modal button[aria-label*="voice" i],
-#jarvis-modal button[title*="voice" i] {
-  background: rgba(20, 5, 10, 0.95) !important;
-  border: 1px solid rgba(254, 26, 82, 0.45) !important;
+/* Mic button (button next to input that isn't submit/RUN) */
+[id*="jarvis" i] form button:not([type="submit"]),
+[id*="jarvis" i] [class*="input" i] button:not([type="submit"]),
+[id*="jarvis" i] [class*="mic" i],
+.jarvis-mic-btn {
+  background: #140408 !important;
+  border: 1px solid rgba(254, 26, 82, 0.4) !important;
   color: #fe1a52 !important;
 }
 
-#jarvis-modal #jarvis-mic-btn svg,
-#jarvis-modal .mic-btn svg {
+[id*="jarvis" i] svg,
+[id*="jarvis" i] svg * {
   stroke: #fe1a52 !important;
-  color: #fe1a52 !important;
 }
 
-#jarvis-modal #jarvis-send-btn,
-#jarvis-modal button[type="submit"],
-#jarvis-modal .send-btn,
-#jarvis-modal .run-btn {
-  background: linear-gradient(135deg, #fe1a52 0%, #b80d39 100%) !important;
+/* RUN / Submit Button */
+[id*="jarvis" i] button[type="submit"],
+[id*="jarvis" i] [class*="run" i],
+[id*="jarvis" i] [class*="send" i],
+.jarvis-run-btn,
+.jarvis-send-btn {
+  background: #fe1a52 !important;
   border: 1px solid #ff4d79 !important;
   color: #ffffff !important;
   font-weight: 700 !important;
-  box-shadow: 0 0 20px rgba(254, 26, 82, 0.45) !important;
+  box-shadow: 0 0 22px rgba(254, 26, 82, 0.55) !important;
 }
 
-#jarvis-modal #jarvis-send-btn:hover,
-#jarvis-modal button[type="submit"]:hover,
-#jarvis-modal .send-btn:hover,
-#jarvis-modal .run-btn:hover {
-  background: linear-gradient(135deg, #ff3366 0%, #d41143 100%) !important;
-  box-shadow: 0 0 28px rgba(254, 26, 82, 0.7) !important;
+[id*="jarvis" i] button[type="submit"]:hover,
+[id*="jarvis" i] [class*="run" i]:hover,
+[id*="jarvis" i] [class*="send" i]:hover {
+  background: #ff2e63 !important;
+  box-shadow: 0 0 30px rgba(254, 26, 82, 0.8) !important;
 }

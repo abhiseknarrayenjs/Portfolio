@@ -564,30 +564,50 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
     if (prompt) handleCommand(prompt);
   };
 })();
-/* ================= J.A.R.V.I.S. BLACK & CRIMSON CORE ENGINE ================= */
+/* ================= J.A.R.V.I.S. UNIFIED BLACK & CRIMSON CORE ================= */
 (() => {
-  // 1. Replace any previous core stage cleanly so there is never a duplicate orb
   document.querySelectorAll('.jarvis-core-stage').forEach((el) => el.remove());
 
-  function mountSingleCrimsonCore() {
-    const modal =
+  function findJarvisModal() {
+    return (
       document.getElementById('jarvis-modal') ||
-      document.querySelector('.jarvis-modal') ||
-      document.querySelector('[role="dialog"]');
+      document.getElementById('jarvis-overlay') ||
+      document.querySelector('[id*="jarvis" i][class*="modal" i], [id*="jarvis" i][class*="overlay" i]') ||
+      Array.from(document.querySelectorAll('div, section, dialog')).find((el) =>
+        (el.textContent || '').includes('PORTFOLIO INTELLIGENCE')
+      )
+    );
+  }
 
+  function mountSingleCrimsonCore() {
+    const modal = findJarvisModal();
     if (!modal) return null;
 
-    // Locate and hide the original "10101 / SYSTEM STANDBY" blue orb container
-    const legacyOrb =
-      modal.querySelector('.jarvis-orb, .jarvis-visualizer, .orb-container, .visualizer-wrap, #jarvis-orb') ||
-      Array.from(modal.querySelectorAll('div')).find((div) => {
-        const txt = (div.textContent || '').trim();
-        return (
-          div.children.length <= 4 &&
-          (txt.includes('SYSTEM STANDBY') || txt.includes('10101')) &&
-          !div.querySelector('input')
-        );
-      });
+    // 1. Hide every pre-existing canvas/orb element inside the modal so no blue/amber orb remains
+    modal.querySelectorAll('canvas').forEach((oldCanvas) => {
+      if (oldCanvas.id !== 'jarvis-core-canvas') {
+        oldCanvas.style.display = 'none';
+      }
+    });
+
+    const legacyOrb = Array.from(modal.querySelectorAll('div')).find((div) => {
+      const txt = (div.textContent || '').trim();
+      return (
+        div.children.length <= 5 &&
+        (txt.includes('SYSTEM STANDBY') || txt.includes('10101')) &&
+        !div.querySelector('input') &&
+        !div.querySelector('button')
+      );
+    });
+
+    // 2. Strip any inline cyan/blue colors on elements inside the modal
+    modal.querySelectorAll('[style]').forEach((el) => {
+      const s = el.getAttribute('style') || '';
+      if (/00e5ff|38bdf8|0ea5e9|0284c7|cyan|rgb\(\s*0/i.test(s)) {
+        el.style.color = '#FE1A52';
+        if (el.style.borderColor) el.style.borderColor = 'rgba(254, 26, 82, 0.4)';
+      }
+    });
 
     const stage = document.createElement('div');
     stage.className = 'jarvis-core-stage';
@@ -595,21 +615,18 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
       <div class="jarvis-core-ring-box">
         <canvas id="jarvis-core-canvas"></canvas>
       </div>
-      <div id="jarvis-core-state" class="jarvis-core-state-tag">SYSTEM STANDBY // ONLINE</div>
+      <div id="jarvis-core-state" class="jarvis-core-state-tag">SYSTEM STANDBY<br>// ONLINE</div>
     `;
 
     if (legacyOrb && legacyOrb.parentElement) {
       legacyOrb.style.display = 'none';
       legacyOrb.parentElement.insertBefore(stage, legacyOrb);
     } else {
-      const card =
-        modal.querySelector('.jarvis-modal-card, .jarvis-window, .jarvis-panel, .modal-content') ||
-        modal;
-      const header = card.querySelector('.jarvis-header, header');
-      if (header && header.nextSibling) {
-        card.insertBefore(stage, header.nextSibling);
+      const header = modal.querySelector('header, [class*="header" i]');
+      if (header && header.parentElement) {
+        header.parentElement.insertBefore(stage, header.nextSibling);
       } else {
-        card.prepend(stage);
+        modal.prepend(stage);
       }
     }
 
@@ -624,15 +641,15 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
 
   function resizeCore() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const size = canvas.parentElement ? canvas.parentElement.clientWidth : 156;
-    canvas.width = Math.floor(size * dpr);
-    canvas.height = Math.floor(size * dpr);
+    const w = canvas.parentElement ? canvas.parentElement.clientWidth : 200;
+    const h = canvas.parentElement ? canvas.parentElement.clientHeight : 164;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resizeCore();
   window.addEventListener('resize', resizeCore);
 
-  // Concentric dark-crimson & scarlet orbital arcs on pitch black
   const crimsonArcs = [
     { rFrac: 0.42, start: 0.2, len: 1.5, speed: 0.58, width: 1.4, alpha: 0.72 },
     { rFrac: 0.48, start: 2.3, len: 2.2, speed: -0.45, width: 1.9, alpha: 0.85 },
@@ -651,17 +668,16 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
   window.setJarvisCoreMode = (mode) => {
     currentMode = mode;
     if (stateLabel) {
-      stateLabel.textContent =
+      stateLabel.innerHTML =
         mode === 'speaking'
-          ? 'VOCAL OUTPUT // ACTIVE'
+          ? 'VOCAL OUTPUT<br>// ACTIVE'
           : mode === 'thinking'
-          ? 'NEURAL SYNC // PROCESSING'
-          : 'SYSTEM STANDBY // ONLINE';
+          ? 'NEURAL SYNC<br>// PROCESSING'
+          : 'SYSTEM STANDBY<br>// ONLINE';
     }
   };
 
-  // Pulse automatically whenever a new message renders in the modal
-  const modalRoot = canvas.closest('#jarvis-modal, .jarvis-modal, [role="dialog"]') || document.body;
+  const modalRoot = findJarvisModal() || document.body;
   const observer = new MutationObserver(() => {
     window.setJarvisCoreMode('speaking');
     clearTimeout(window._jarvisModeTimer);
@@ -707,11 +723,11 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
   function renderCore(now) {
     if (!document.hidden) {
       const t = (now - t0) * 0.001;
-      const w = canvas.clientWidth || 156;
-      const h = canvas.clientHeight || 156;
-      const cx = w * 0.5;
+      const w = canvas.clientWidth || 200;
+      const h = canvas.clientHeight || 164;
+      const cx = w * 0.54;
       const cy = h * 0.5;
-      const maxR = Math.min(cx, cy) * 0.94;
+      const maxR = Math.min(w, h) * 0.46;
 
       const isSpeaking =
         currentMode === 'speaking' ||
@@ -724,17 +740,38 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
 
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Deep blood-crimson ambient glow around pitch-black void
-      const crimsonGlow = ctx.createRadialGradient(cx, cy, maxR * 0.34, cx, cy, maxR * 0.82);
+      // 1. Deep crimson ambient aura
+      const crimsonGlow = ctx.createRadialGradient(cx, cy, maxR * 0.34, cx, cy, maxR * 0.85);
       crimsonGlow.addColorStop(0, 'rgba(0, 0, 0, 0)');
       crimsonGlow.addColorStop(0.55, 'rgba(254, 26, 82, 0.22)');
       crimsonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = crimsonGlow;
       ctx.beginPath();
-      ctx.arc(cx, cy, maxR * 0.84, 0, Math.PI * 2);
+      ctx.arc(cx, cy, maxR * 0.88, 0, Math.PI * 2);
       ctx.fill();
 
-      // 2. Rotating crimson orbital arcs
+      // 2. Subtle inner crimson telemetry ring & twin crimson orbital nodes
+      const innerOrbitR = maxR * 0.26;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(254, 26, 82, 0.38)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerOrbitR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      [t * 0.85, t * 0.85 + Math.PI * 0.82].forEach((ang, idx) => {
+        const nx = cx + Math.cos(ang) * innerOrbitR;
+        const ny = cy + Math.sin(ang) * innerOrbitR;
+        ctx.fillStyle = idx === 0 ? '#FE1A52' : '#FF5C85';
+        ctx.shadowColor = '#FE1A52';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // 3. Rotating crimson orbital arcs
       ctx.save();
       ctx.lineCap = 'round';
       for (const arc of crimsonArcs) {
@@ -751,7 +788,7 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
       }
       ctx.restore();
 
-      // 3. Dark ruby secondary harmonic wave
+      // 4. Dark ruby secondary harmonic wave
       const coreR = maxR * 0.77;
       drawCrimsonWaveLoop(
         cx,
@@ -760,12 +797,12 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
         t * smoothSpeed,
         smoothAmp * 1.12,
         1.2,
-        'rgba(153, 12, 48, 0.9)',
+        'rgba(153, 12, 48, 0.92)',
         3.2,
         0
       );
 
-      // 4. Blazing Crimson (#FE1A52) outer plasma ring + rose-white inner filament
+      // 5. Blazing Crimson (#FE1A52) outer plasma ring + rose-white inner filament
       drawCrimsonWaveLoop(
         cx,
         cy,
@@ -773,7 +810,7 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
         t * smoothSpeed,
         smoothAmp,
         0,
-        'rgba(254, 26, 82, 0.42)',
+        'rgba(254, 26, 82, 0.44)',
         9.0,
         22
       );
@@ -799,6 +836,22 @@ const LIVE_LLM_ENDPOINT = '/api/jarvis';
         1.4,
         0
       );
+
+      // 6. Left crimson satellite pulse dot matching your mockup
+      const satX = cx - maxR * 1.32;
+      const satY = cy - maxR * 0.08 + Math.sin(t * 1.8) * 3;
+      const satGlow = ctx.createRadialGradient(satX, satY, 0, satX, satY, 12);
+      satGlow.addColorStop(0, 'rgba(254, 26, 82, 0.55)');
+      satGlow.addColorStop(1, 'rgba(254, 26, 82, 0)');
+      ctx.fillStyle = satGlow;
+      ctx.beginPath();
+      ctx.arc(satX, satY, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FF2E63';
+      ctx.beginPath();
+      ctx.arc(satX, satY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     requestAnimationFrame(renderCore);
