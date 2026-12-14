@@ -7,24 +7,27 @@
   const warpStatusEl = document.getElementById('warp-status');
   const warpBarFill = document.getElementById('warp-bar-fill');
   const warpSkipBtn = document.getElementById('warp-skip-btn');
+  const pulseBtn = document.getElementById('pulse-btn');
   const brandLink = document.querySelector('.brand');
 
   if (!container) return;
 
   // ------------------------------------------------------------------
-  // 1. OPTIONAL WEB AUDIO RESONANCE (User-Gesture Safe)
+  // 1. OPTIONAL WEB AUDIO COSMIC PULSE (User-Gesture Safe)
   // ------------------------------------------------------------------
-  function playCosmicHarmonic(freqBase = 110, duration = 1.4) {
+  function playCosmicHarmonic(freqBase = 92.5, duration = 1.4) {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
-      if (ctx.state === 'suspended') return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
 
       const now = ctx.currentTime;
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(0.07, now + 0.12);
+      master.gain.exponentialRampToValueAtTime(0.08, now + 0.1);
       master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       master.connect(ctx.destination);
 
@@ -32,7 +35,7 @@
         const osc = ctx.createOscillator();
         osc.type = idx === 0 ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + duration);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.04, now + duration);
         osc.connect(master);
         osc.start(now);
         osc.stop(now + duration);
@@ -81,8 +84,8 @@
 
   // ------------------------------------------------------------------
   // 3. DUAL-LAYER COSMOS STAGE:
-  //    Layer A: WebGL Golden-Fire Gargantua + Turbulent Blue Shockwave
-  //    Layer B: 2D Decelerating Comet Stardust & Orbital Telemetry Rings
+  //    Layer A: WebGL Golden-Fire Gargantua + #00E5FF Disk Distortion
+  //    Layer B: #00E5FF Electric Cyan Shockwave Overlay & Stardust
   // ------------------------------------------------------------------
   container.innerHTML = '';
 
@@ -108,14 +111,13 @@
     glCanvas.getContext('webgl', { antialias: true, alpha: false }) ||
     glCanvas.getContext('experimental-webgl');
 
-  let uZoom = 0.0; // 0 -> 1 rapid zoom-in from singularity, then continuous gentle push-in
+  let uZoom = 0.0;
   let uScroll = 0.0;
-  let uShock = 0.0; // 0 -> 1 expanding turbulent blue plasma shockwave ring
+  let uShock = 0.0;
   let shockActive = false;
-  let hudOpacity = 0.0; // Fades in subtle orbital telemetry rings around Gargantua
-  let cometBurstProgress = 1.0; // 0 -> 1 decelerating comet-tail particles right after flash
+  let hudOpacity = 0.0;
+  let cometBurstProgress = 1.0;
 
-  // Comet-tail stardust particles that decelerate into twinkling stars
   const comets = Array.from({ length: 190 }, () => {
     const angle = Math.random() * Math.PI * 2;
     const dist = 0.04 + Math.random() * 0.65;
@@ -124,16 +126,27 @@
       baseDist: dist,
       speed: 0.25 + Math.random() * 0.55,
       size: 1.1 + Math.random() * 1.9,
-      hue: Math.random() > 0.28 ? 196 : 42,
-      twinkleOffset: Math.random() * Math.PI * 2
+      hue: Math.random() > 0.28 ? 190 : 42
     };
   });
 
   function triggerShockwave(withSound = false) {
     uShock = 0.01;
     shockActive = true;
-    if (withSound) playCosmicHarmonic(92.5, 1.3);
+    if (withSound) playCosmicHarmonic(92.5, 1.35);
   }
+
+  // Wire the "Trigger Gravity Pulse" button directly
+  pulseBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    triggerShockwave(true);
+    pulseBtn.style.borderColor = '#00E5FF';
+    pulseBtn.style.boxShadow = '0 0 24px rgba(0, 229, 255, 0.6)';
+    setTimeout(() => {
+      pulseBtn.style.borderColor = '';
+      pulseBtn.style.boxShadow = '';
+    }, 950);
+  });
 
   if (gl) {
     const vsSource = `
@@ -183,7 +196,6 @@
         return v;
       }
 
-      // Deep-space starfield with subtle zoom parallax
       vec3 renderStarfield(vec2 uv, float time, float zoomScale) {
         vec2 zoomedUV = uv * mix(1.25, 0.88, clamp(zoomScale, 0.0, 1.2));
         vec3 stars = vec3(0.008, 0.012, 0.020);
@@ -207,7 +219,6 @@
         return stars;
       }
 
-      // Blazing Golden-Fire Relativistic Accretion Disk + Orbiting Embers
       vec4 sampleAccretionDisk(vec3 hitPos, vec3 rayDir) {
         float r = length(hitPos.xz);
         float innerR = 1.32;
@@ -217,43 +228,45 @@
         float radialNorm = (r - innerR) / (outerR - innerR);
         float angle = atan(hitPos.z, hitPos.x);
 
-        // Differential Keplerian rotation
         float speed = 1.95 / pow(max(r, 0.35), 1.28);
         float rotAngle = angle + u_time * speed;
 
-        // Concentric blazing fire filaments
+        // Gravitational wave ripple & #00E5FF plasma ionization across the disk
+        float shockFrontR = 1.25 + u_shock * 5.2;
+        float waveEnv = exp(-abs(r - shockFrontR) * 2.1) * (1.0 - u_shock) * step(0.001, u_shock);
+        float waveRipple = sin((r - shockFrontR) * 11.0) * waveEnv;
+
         float fbmTurb = fbm(vec2(r * 3.2 - u_time * 0.25, rotAngle * 2.5));
-        float mainBands = sin(r * 22.0 + fbmTurb * 4.2) * 0.5 + 0.5;
+        float mainBands = sin(r * 22.0 + waveRipple * 5.5 + fbmTurb * 4.2) * 0.5 + 0.5;
         float fineThreads = sin(r * 54.0 - u_time * 1.5 + fbmTurb * 2.0) * 0.5 + 0.5;
         float spiralFlow = fbm(vec2(r * 2.4 - u_time * 0.32, rotAngle * 3.5));
 
-        // Orbiting bright golden plasma knots & dark rocky debris chunks
         float emberField = noise(vec2(r * 5.2, rotAngle * 6.0));
         float brightEmbers = pow(max(emberField, 0.0), 7.0) * 2.4;
         float darkChunks = smoothstep(0.82, 0.91, noise(vec2(r * 4.8 + 11.0, rotAngle * 5.5 + 4.0)));
 
-        float density = mix(mainBands, fineThreads, 0.38) * 0.72 + spiralFlow * 0.62 + brightEmbers;
+        float density = mix(mainBands, fineThreads, 0.38) * 0.72 + spiralFlow * 0.62 + brightEmbers + waveEnv * 0.55;
         float innerRamp = smoothstep(0.0, 0.055, radialNorm);
         float outerFade = 1.0 - smoothstep(0.42, 1.0, radialNorm);
         density *= innerRamp * outerFade;
 
-        // Relativistic Doppler beaming (brighter fiery gold on approaching side)
         vec3 tangentVel = normalize(vec3(hitPos.z, 0.0, -hitPos.x));
         float doppler = dot(tangentVel, -rayDir);
         float beaming = clamp(1.05 + doppler * 0.62, 0.55, 1.85);
 
-        // Rich Golden-Fire Color Ramp (Incandescent White-Gold -> Fiery Amber -> Molten Bronze)
         vec3 coreWhiteGold = vec3(1.0, 0.97, 0.86);
         vec3 blazingGold   = vec3(1.0, 0.76, 0.26);
         vec3 fieryAmber    = vec3(0.92, 0.48, 0.09);
         vec3 moltenBronze  = vec3(0.44, 0.18, 0.03);
+        vec3 electricCyan  = vec3(0.0, 0.898, 1.0); // Exact #00E5FF
 
         vec3 fireCol = mix(coreWhiteGold, blazingGold, smoothstep(0.0, 0.24, radialNorm));
         fireCol = mix(fireCol, fieryAmber, smoothstep(0.24, 0.62, radialNorm));
         fireCol = mix(fireCol, moltenBronze, smoothstep(0.62, 1.0, radialNorm));
-
-        // Darken orbiting debris silhouettes against the golden fire
         fireCol *= (1.0 - darkChunks * 0.72 * smoothstep(0.15, 0.7, radialNorm));
+
+        // Shift accretion disk plasma into #00E5FF Electric Cyan along the shockwave crest
+        fireCol = mix(fireCol, electricCyan * 1.45, clamp(waveEnv * 1.35, 0.0, 0.92));
 
         vec3 finalCol = fireCol * density * beaming * 1.55;
         float alpha = clamp(density * 0.96, 0.0, 0.98);
@@ -263,7 +276,6 @@
       void main() {
         vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / u_resolution.y;
 
-        // Smooth camera zoom-in from distant ignition to monumental close-up
         float yaw = (u_mouse.x - 0.5) * 0.95 + sin(u_time * 0.14) * 0.10;
         float pitch = mix(0.11, 0.44, u_mouse.y) + u_scroll * 0.25;
         float camDist = mix(15.5, 5.45, clamp(u_zoom, 0.0, 1.15)) - u_scroll * 1.8;
@@ -289,7 +301,6 @@
         float minRadius = 100.0;
         float horizonR = 1.0;
 
-        // High-precision Schwarzschild null geodesic ray-marching
         for (int i = 0; i < 145; i++) {
           float r = length(rayPos);
           minRadius = min(minRadius, r);
@@ -323,11 +334,9 @@
           rayDir = nextDir;
         }
 
-        // Composite starfield & blazing photon-sphere fire halo
         if (!hitHorizon) {
           accumColor += (1.0 - accumAlpha) * bgStars;
 
-          // Razor-sharp inner photon ring + warm golden atmospheric bloom
           float ringDist = abs(minRadius - 1.02);
           float photonRing = exp(-ringDist * 30.0) * 1.15;
           float goldenHalo = exp(-max(minRadius - 1.0, 0.0) * 1.85) * 0.34;
@@ -335,32 +344,33 @@
           accumColor += vec3(0.95, 0.62, 0.18) * goldenHalo * (1.0 - accumAlpha * 0.5);
         }
 
-        // Billowing Turbulent Blue Plasma Shockwave Ring (00:04.000 - 00:04.500)
-        if (u_shock > 0.001 && u_shock < 0.999) {
-          float screenR = length(uv);
-          float angle = atan(uv.y, uv.x);
-          float shockRadius = mix(0.06, 1.35, pow(u_shock, 0.82));
-          float plasmaTurb = fbm(vec2(cos(angle) * 3.5 + u_shock * 2.0, sin(angle) * 3.5 - u_time * 1.5));
-          float distortedR = screenR + (plasmaTurb - 0.5) * 0.11 * (1.0 - u_shock * 0.4);
-
-          float waveFade = smoothstep(0.0, 0.08, u_shock) * (1.0 - smoothstep(0.62, 1.0, u_shock));
-          float ringCore = exp(-abs(distortedR - shockRadius) * 16.0) * waveFade;
-          float ringCloud = exp(-abs(distortedR - shockRadius) * 5.2) * waveFade * (0.55 + plasmaTurb * 0.75);
-
-          vec3 electricCyan = vec3(0.32, 0.80, 1.0);
-          vec3 whiteCore    = vec3(0.88, 0.97, 1.0);
-          accumColor += electricCyan * ringCloud * 1.45 + whiteCore * ringCore * 1.35;
-        }
-
-        // Subtle dark vignette for glass card contrast
         vec2 screenUV = gl_FragCoord.xy / u_resolution.xy;
         float vignette = smoothstep(1.25, 0.36, length(screenUV - 0.5));
         accumColor *= mix(0.72, 1.04, vignette);
         accumColor *= (1.0 - u_scroll * 0.42);
 
-        // ACES-inspired warm highlight rolloff so golden fire glows naturally
+        // ACES warm highlight rolloff for Gargantua
         accumColor = (accumColor * (2.51 * accumColor + 0.03)) / (accumColor * (2.43 * accumColor + 0.59) + 0.14);
-        gl_FragColor = vec4(pow(max(accumColor, 0.0), vec3(0.90)), 1.0);
+        accumColor = pow(max(accumColor, 0.0), vec3(0.90));
+
+        // Composite #00E5FF Electric Cyan plasma shockwave AFTER tone mapping so it stays pure #00E5FF
+        if (u_shock > 0.001 && u_shock < 0.999) {
+          float screenR = length(uv);
+          float angle = atan(uv.y, uv.x);
+          float shockRadius = mix(0.05, 1.35, pow(u_shock, 0.82));
+          float plasmaTurb = fbm(vec2(cos(angle) * 3.5 + u_shock * 2.0, sin(angle) * 3.5 - u_time * 1.5));
+          float distortedR = screenR + (plasmaTurb - 0.5) * 0.085 * (1.0 - u_shock * 0.35);
+
+          float waveFade = smoothstep(0.0, 0.06, u_shock) * (1.0 - smoothstep(0.65, 1.0, u_shock));
+          float ringCore = exp(-abs(distortedR - shockRadius) * 24.0) * waveFade;
+          float ringCloud = exp(-abs(distortedR - shockRadius) * 6.5) * waveFade * (0.55 + plasmaTurb * 0.7);
+
+          vec3 electricCyan = vec3(0.0, 0.898, 1.0); // #00E5FF
+          accumColor = mix(accumColor, electricCyan, clamp(ringCloud * 0.78 + ringCore * 0.95, 0.0, 0.96));
+          accumColor += electricCyan * ringCore * 0.45;
+        }
+
+        gl_FragColor = vec4(accumColor, 1.0);
       }
     `;
 
@@ -457,14 +467,13 @@
           curY += (targetY - curY) * 0.05;
 
           if (shockActive) {
-            uShock += 0.013;
+            uShock += 0.0115;
             if (uShock >= 1.0) {
               uShock = 0.0;
               shockActive = false;
             }
           }
 
-          // Continuous slow relativistic push-in after initial arrival zoom
           const continuousZoom = uZoom >= 0.99 ? Math.min(uZoom + 0.00018, 1.16) : uZoom;
           if (uZoom >= 0.99) uZoom = continuousZoom;
 
@@ -476,17 +485,42 @@
           gl.uniform1f(shockLoc, uShock);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-          // Render Layer B: Decelerating Comet Stardust & Orbital Telemetry Rings
           if (fxCtx) {
             const fw = fxCanvas.width;
             const fh = fxCanvas.height;
             const cx = fw * 0.5;
             const cy = fh * 0.5;
             const minDim = Math.min(fw, fh);
+            const maxDim = Math.max(fw, fh);
 
             fxCtx.clearRect(0, 0, fw, fh);
 
-            // 1) Decelerating radial comet streaks (00:04.000 - 00:05.500)
+            // 1) Crisp #00E5FF Electric Cyan Primary & Secondary Shockwave Rings
+            if (shockActive && uShock > 0.001 && uShock < 0.999) {
+              const fade = Math.sin(Math.min(uShock, 1) * Math.PI);
+              const primaryR = (0.04 + Math.pow(uShock, 0.82) * 0.85) * maxDim;
+              const echoR = Math.max(0, primaryR - 48);
+
+              fxCtx.save();
+              fxCtx.strokeStyle = `rgba(0, 229, 255, ${fade * 0.92})`;
+              fxCtx.lineWidth = 3.5 * (1 - uShock * 0.45);
+              fxCtx.shadowColor = '#00E5FF';
+              fxCtx.shadowBlur = 24;
+              fxCtx.beginPath();
+              fxCtx.arc(cx, cy, primaryR, 0, Math.PI * 2);
+              fxCtx.stroke();
+
+              if (echoR > 12) {
+                fxCtx.strokeStyle = `rgba(0, 229, 255, ${fade * 0.45})`;
+                fxCtx.lineWidth = 1.5;
+                fxCtx.beginPath();
+                fxCtx.arc(cx, cy, echoR, 0, Math.PI * 2);
+                fxCtx.stroke();
+              }
+              fxCtx.restore();
+            }
+
+            // 2) Decelerating radial comet streaks right after warp flash
             if (cometBurstProgress < 1.0) {
               cometBurstProgress = Math.min(cometBurstProgress + 0.011, 1.0);
               const easeOut = 1 - Math.pow(1 - cometBurstProgress, 3);
@@ -496,7 +530,7 @@
               fxCtx.globalCompositeOperation = 'lighter';
               for (const c of comets) {
                 const rNorm = c.baseDist * (0.25 + easeOut * 1.15);
-                const rPx = rNorm * Math.max(fw, fh) * 0.65;
+                const rPx = rNorm * maxDim * 0.65;
                 const x = cx + Math.cos(c.angle) * rPx;
                 const y = cy + Math.sin(c.angle) * rPx;
 
@@ -507,8 +541,8 @@
                 const alpha = (1 - cometBurstProgress * 0.65) * 0.9;
                 if (tailLen > 1.5) {
                   const grad = fxCtx.createLinearGradient(tx, ty, x, y);
-                  grad.addColorStop(0, `hsla(${c.hue}, 95%, 75%, 0)`);
-                  grad.addColorStop(1, `hsla(${c.hue}, 95%, 88%, ${alpha})`);
+                  grad.addColorStop(0, `hsla(${c.hue}, 100%, 50%, 0)`);
+                  grad.addColorStop(1, `hsla(${c.hue}, 100%, 65%, ${alpha})`);
                   fxCtx.strokeStyle = grad;
                   fxCtx.lineWidth = c.size * 1.4;
                   fxCtx.lineCap = 'round';
@@ -518,8 +552,7 @@
                   fxCtx.stroke();
                 }
 
-                // Bright comet head
-                fxCtx.fillStyle = `rgba(240, 249, 255, ${alpha})`;
+                fxCtx.fillStyle = `rgba(224, 250, 255, ${alpha})`;
                 fxCtx.beginPath();
                 fxCtx.arc(x, y, c.size * 0.9, 0, Math.PI * 2);
                 fxCtx.fill();
@@ -527,7 +560,7 @@
               fxCtx.restore();
             }
 
-            // 2) Subtle Concentric Orbital Telemetry Rings & Traveling Nodes (00:07.500+)
+            // 3) Subtle Concentric Orbital Telemetry Rings
             if (hudOpacity > 0.005) {
               fxCtx.save();
               const ringRadii = [minDim * 0.31, minDim * 0.43, minDim * 0.56];
@@ -535,20 +568,19 @@
                 fxCtx.strokeStyle =
                   idx === 1
                     ? `rgba(251, 191, 36, ${hudOpacity * 0.16})`
-                    : `rgba(125, 211, 252, ${hudOpacity * 0.22})`;
+                    : `rgba(0, 229, 255, ${hudOpacity * 0.22})`;
                 fxCtx.lineWidth = 1;
                 fxCtx.beginPath();
                 fxCtx.ellipse(cx, cy, rad * 1.18, rad * 0.92, 0, 0, Math.PI * 2);
                 fxCtx.stroke();
 
-                // Orbiting telemetry node dot
                 const nodeAngle = elapsedSec * (0.18 - idx * 0.04) + idx * 2.1;
                 const nx = cx + Math.cos(nodeAngle) * rad * 1.18;
                 const ny = cy + Math.sin(nodeAngle) * rad * 0.92;
                 fxCtx.fillStyle =
                   idx === 1
                     ? `rgba(251, 191, 36, ${hudOpacity * 0.85})`
-                    : `rgba(56, 189, 248, ${hudOpacity * 0.85})`;
+                    : `rgba(0, 229, 255, ${hudOpacity * 0.85})`;
                 fxCtx.beginPath();
                 fxCtx.arc(nx, ny, 2.2, 0, Math.PI * 2);
                 fxCtx.fill();
@@ -583,11 +615,9 @@
         warpGate.classList.add('is-releasing');
       }
 
-      // Start blue plasma shockwave + decelerating comet stardust burst
       triggerShockwave(false);
       cometBurstProgress = 0.0;
 
-      // Rapidly zoom Gargantua forward from singularity into dramatic hero framing
       const zoomStart = performance.now();
       function animateZoom(now) {
         const p = Math.min((now - zoomStart) / 1450, 1);
@@ -596,13 +626,11 @@
       }
       requestAnimationFrame(animateZoom);
 
-      // Reveal navbar at +1.1s, frosted glass hero card + quantum text decode at +1.75s
       setTimeout(() => {
         document.body.classList.remove('warp-lock');
         document.body.classList.remove('wormhole-active');
         setTimeout(decodeHeroTypography, 180);
 
-        // Gently fade in outer orbital telemetry rings at +2.6s
         setTimeout(() => {
           const hudStart = performance.now();
           function fadeHud(now) {
@@ -620,7 +648,6 @@
       return;
     }
 
-    // Blinding white-blue singularity flash at 0.99c
     if (warpGate) warpGate.classList.add('is-flashing');
     if (warpFlash) warpFlash.classList.add('is-active');
     setTimeout(launchGargantua, 360);
@@ -659,7 +686,7 @@
 
       const elapsed = now - start;
       const progress = Math.min(elapsed / duration, 1);
-      const speed = 14 + Math.pow(progress, 2.2) * 105;
+      const speed = 12 + Math.pow(progress, 2.2) * 105;
 
       warpCanvas.width = window.innerWidth;
       warpCanvas.height = window.innerHeight;
@@ -670,15 +697,13 @@
       ctx.fillStyle = 'rgba(3, 6, 12, 0.34)';
       ctx.fillRect(0, 0, warpCanvas.width, warpCanvas.height);
 
-      // Central radial cyan-gold warp core bloom
       const coreGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 180 + progress * 140);
       coreGlow.addColorStop(0, `rgba(224, 242, 254, ${0.15 + progress * 0.45})`);
-      coreGlow.addColorStop(0.45, `rgba(56, 189, 248, ${0.08 + progress * 0.22})`);
+      coreGlow.addColorStop(0.45, `rgba(0, 229, 255, ${0.08 + progress * 0.22})`);
       coreGlow.addColorStop(1, 'rgba(3, 6, 12, 0)');
       ctx.fillStyle = coreGlow;
       ctx.fillRect(0, 0, warpCanvas.width, warpCanvas.height);
 
-      // Additive glowing cyan & golden-amber hyperspace beams with white cores
       ctx.globalCompositeOperation = 'lighter';
       for (const b of beams) {
         const prevZ = b.z;
@@ -698,10 +723,9 @@
         const depthAlpha = Math.min(1, (1600 - b.z) / 780);
         const w = b.thickness * (0.7 + (1600 - b.z) / 520);
 
-        // Outer colored plasma halo (cyan or warm golden-amber)
         ctx.strokeStyle = b.isGold
           ? `rgba(251, 191, 36, ${depthAlpha * 0.72})`
-          : `rgba(56, 189, 248, ${depthAlpha * 0.78})`;
+          : `rgba(0, 229, 255, ${depthAlpha * 0.78})`;
         ctx.lineWidth = w * 2.4;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -709,7 +733,6 @@
         ctx.lineTo(sx, sy);
         ctx.stroke();
 
-        // Crisp white inner beam core
         ctx.strokeStyle = `rgba(255, 255, 255, ${depthAlpha * 0.92})`;
         ctx.lineWidth = Math.max(0.9, w * 0.75);
         ctx.beginPath();
@@ -718,13 +741,12 @@
         ctx.stroke();
       }
 
-      // Glowing white-cyan photon ring forming behind 0.99c right before flash
       if (progress > 0.74) {
         const ringP = (progress - 0.74) / 0.26;
         const ringR = 68 + ringP * 42;
-        ctx.strokeStyle = `rgba(224, 242, 254, ${0.4 + ringP * 0.6})`;
+        ctx.strokeStyle = `rgba(0, 229, 255, ${0.4 + ringP * 0.6})`;
         ctx.lineWidth = 2.5 + ringP * 5.5;
-        ctx.shadowColor = '#7dd3fc';
+        ctx.shadowColor = '#00E5FF';
         ctx.shadowBlur = 28;
         ctx.beginPath();
         ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
@@ -763,7 +785,6 @@
     completeWarpSequence(true);
   });
 
-  // Clicking "AN.JS" at the top replays the full sequence on demand
   brandLink?.addEventListener('click', (e) => {
     if (window.scrollY < 120) {
       e.preventDefault();
