@@ -13,9 +13,145 @@
   if (!container) return;
 
   // ------------------------------------------------------------------
-  // 1. OPTIONAL WEB AUDIO COSMIC PULSE (User-Gesture Safe)
+  // 1. GLOBAL VIEWPORT #00E5FF GRAVITY PULSE OVERLAY (Works Anywhere)
   // ------------------------------------------------------------------
-  function playCosmicHarmonic(freqBase = 92.5, duration = 1.4) {
+  const existingPulseCanvas = document.getElementById('global-gravity-pulse');
+  if (existingPulseCanvas) existingPulseCanvas.remove();
+
+  const pulseCanvas = document.createElement('canvas');
+  pulseCanvas.id = 'global-gravity-pulse';
+  pulseCanvas.style.position = 'fixed';
+  pulseCanvas.style.inset = '0';
+  pulseCanvas.style.width = '100vw';
+  pulseCanvas.style.height = '100vh';
+  pulseCanvas.style.pointerEvents = 'none';
+  pulseCanvas.style.zIndex = '9990';
+  document.body.appendChild(pulseCanvas);
+
+  const pulseCtx = pulseCanvas.getContext('2d');
+  const activePulses = [];
+  let pulseLoopRunning = false;
+
+  function resizePulseCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    pulseCanvas.width = Math.floor(window.innerWidth * dpr);
+    pulseCanvas.height = Math.floor(window.innerHeight * dpr);
+    if (pulseCtx) pulseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizePulseCanvas);
+  resizePulseCanvas();
+
+  function spawnClickGravityPulse(x, y) {
+    const sparks = Array.from({ length: 16 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.25;
+      return {
+        angle,
+        speed: 1.6 + Math.random() * 2.2,
+        size: 1.2 + Math.random() * 1.5
+      };
+    });
+
+    activePulses.push({
+      x,
+      y,
+      progress: 0,
+      maxRadius: Math.min(Math.max(window.innerWidth, window.innerHeight) * 0.24, 320),
+      sparks
+    });
+
+    if (!pulseLoopRunning) {
+      pulseLoopRunning = true;
+      requestAnimationFrame(renderClickPulses);
+    }
+  }
+
+  function renderClickPulses() {
+    if (!pulseCtx) {
+      pulseLoopRunning = false;
+      return;
+    }
+
+    pulseCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    for (let i = activePulses.length - 1; i >= 0; i--) {
+      const p = activePulses[i];
+      p.progress += 0.022;
+
+      if (p.progress >= 1) {
+        activePulses.splice(i, 1);
+        continue;
+      }
+
+      const ease = 1 - Math.pow(1 - p.progress, 3);
+      const fade = 1 - Math.pow(p.progress, 1.6);
+      const rPrimary = 8 + ease * p.maxRadius;
+      const rEcho = Math.max(0, rPrimary * 0.62);
+
+      pulseCtx.save();
+
+      // 1. Soft #00E5FF radial gravitational field glow
+      const fieldGrad = pulseCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rPrimary);
+      fieldGrad.addColorStop(0, `rgba(0, 229, 255, ${fade * 0.16})`);
+      fieldGrad.addColorStop(0.7, `rgba(0, 229, 255, ${fade * 0.08})`);
+      fieldGrad.addColorStop(1, 'rgba(0, 229, 255, 0)');
+      pulseCtx.fillStyle = fieldGrad;
+      pulseCtx.beginPath();
+      pulseCtx.arc(p.x, p.y, rPrimary, 0, Math.PI * 2);
+      pulseCtx.fill();
+
+      // 2. Primary #00E5FF Electric Cyan shockwave ring
+      pulseCtx.strokeStyle = `rgba(0, 229, 255, ${fade * 0.95})`;
+      pulseCtx.lineWidth = Math.max(1.2, 3.4 * (1 - p.progress * 0.55));
+      pulseCtx.shadowColor = '#00E5FF';
+      pulseCtx.shadowBlur = 20;
+      pulseCtx.beginPath();
+      pulseCtx.arc(p.x, p.y, rPrimary, 0, Math.PI * 2);
+      pulseCtx.stroke();
+
+      // 3. Secondary harmonic echo ring
+      if (rEcho > 6) {
+        pulseCtx.strokeStyle = `rgba(0, 229, 255, ${fade * 0.52})`;
+        pulseCtx.lineWidth = 1.4;
+        pulseCtx.beginPath();
+        pulseCtx.arc(p.x, p.y, rEcho, 0, Math.PI * 2);
+        pulseCtx.stroke();
+      }
+
+      // 4. Initial core flash at click point
+      if (p.progress < 0.35) {
+        const coreFade = 1 - p.progress / 0.35;
+        pulseCtx.fillStyle = `rgba(224, 252, 255, ${coreFade * 0.95})`;
+        pulseCtx.beginPath();
+        pulseCtx.arc(p.x, p.y, 5 * coreFade + 1.5, 0, Math.PI * 2);
+        pulseCtx.fill();
+      }
+
+      // 5. Outward #00E5FF spacetime particles
+      pulseCtx.shadowBlur = 10;
+      for (const s of p.sparks) {
+        const dist = ease * p.maxRadius * (0.45 + s.speed * 0.24);
+        const sx = p.x + Math.cos(s.angle) * dist;
+        const sy = p.y + Math.sin(s.angle) * dist;
+        pulseCtx.fillStyle = `rgba(0, 229, 255, ${fade * 0.88})`;
+        pulseCtx.beginPath();
+        pulseCtx.arc(sx, sy, s.size * (1 - p.progress * 0.4), 0, Math.PI * 2);
+        pulseCtx.fill();
+      }
+
+      pulseCtx.restore();
+    }
+
+    if (activePulses.length > 0) {
+      requestAnimationFrame(renderClickPulses);
+    } else {
+      pulseLoopRunning = false;
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // 2. OPTIONAL WEB AUDIO COSMIC PULSE (User-Gesture Safe)
+  // ------------------------------------------------------------------
+  function playCosmicHarmonic(freqBase = 92.5, duration = 1.1) {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
@@ -27,11 +163,11 @@
       const now = ctx.currentTime;
       const master = ctx.createGain();
       master.gain.setValueAtTime(0.0001, now);
-      master.gain.exponentialRampToValueAtTime(0.08, now + 0.1);
+      master.gain.exponentialRampToValueAtTime(0.065, now + 0.08);
       master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       master.connect(ctx.destination);
 
-      [freqBase, freqBase * 1.5, freqBase * 2.0].forEach((freq, idx) => {
+      [freqBase, freqBase * 1.5].forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         osc.type = idx === 0 ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(freq, now);
@@ -41,12 +177,12 @@
         osc.stop(now + duration);
       });
     } catch (_) {
-      // Ignore autoplay restrictions silently
+      // Ignore browser audio restrictions silently
     }
   }
 
   // ------------------------------------------------------------------
-  // 2. QUANTUM GLYPH DECODER FOR FROSTED GLASS HERO CARD
+  // 3. QUANTUM GLYPH DECODER FOR FROSTED GLASS HERO CARD
   // ------------------------------------------------------------------
   const GLYPHS = '∑ΔΩΨλΦΘ01アイウエオカキクケコ';
 
@@ -83,9 +219,7 @@
   }
 
   // ------------------------------------------------------------------
-  // 3. DUAL-LAYER COSMOS STAGE:
-  //    Layer A: WebGL Golden-Fire Gargantua + #00E5FF Disk Distortion
-  //    Layer B: #00E5FF Electric Cyan Shockwave Overlay & Stardust
+  // 4. DUAL-LAYER COSMOS STAGE (Gargantua Shader + Stardust)
   // ------------------------------------------------------------------
   container.innerHTML = '';
 
@@ -130,18 +264,24 @@
     };
   });
 
-  function triggerShockwave(withSound = false) {
+  function triggerGargantuaWave(withSound = false) {
     uShock = 0.01;
     shockActive = true;
-    if (withSound) playCosmicHarmonic(92.5, 1.35);
+    if (withSound) playCosmicHarmonic(92.5, 1.1);
   }
 
-  // Wire the "Trigger Gravity Pulse" button directly
-  pulseBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    triggerShockwave(true);
+  // Global click listener: fires #00E5FF pulse wherever you click on the portfolio
+  document.addEventListener('pointerdown', (e) => {
+    spawnClickGravityPulse(e.clientX, e.clientY);
+    if (window.scrollY < window.innerHeight) {
+      triggerGargantuaWave(true);
+    }
+  });
+
+  // Also highlight the "Trigger Gravity Pulse" button when clicked
+  pulseBtn?.addEventListener('click', () => {
     pulseBtn.style.borderColor = '#00E5FF';
-    pulseBtn.style.boxShadow = '0 0 24px rgba(0, 229, 255, 0.6)';
+    pulseBtn.style.boxShadow = '0 0 24px rgba(0, 229, 255, 0.65)';
     setTimeout(() => {
       pulseBtn.style.borderColor = '';
       pulseBtn.style.boxShadow = '';
@@ -231,7 +371,7 @@
         float speed = 1.95 / pow(max(r, 0.35), 1.28);
         float rotAngle = angle + u_time * speed;
 
-        // Gravitational wave ripple & #00E5FF plasma ionization across the disk
+        // #00E5FF Electric Cyan gravitational wave ripple across the disk
         float shockFrontR = 1.25 + u_shock * 5.2;
         float waveEnv = exp(-abs(r - shockFrontR) * 2.1) * (1.0 - u_shock) * step(0.001, u_shock);
         float waveRipple = sin((r - shockFrontR) * 11.0) * waveEnv;
@@ -258,14 +398,12 @@
         vec3 blazingGold   = vec3(1.0, 0.76, 0.26);
         vec3 fieryAmber    = vec3(0.92, 0.48, 0.09);
         vec3 moltenBronze  = vec3(0.44, 0.18, 0.03);
-        vec3 electricCyan  = vec3(0.0, 0.898, 1.0); // Exact #00E5FF
+        vec3 electricCyan  = vec3(0.0, 0.898, 1.0); // #00E5FF
 
         vec3 fireCol = mix(coreWhiteGold, blazingGold, smoothstep(0.0, 0.24, radialNorm));
         fireCol = mix(fireCol, fieryAmber, smoothstep(0.24, 0.62, radialNorm));
         fireCol = mix(fireCol, moltenBronze, smoothstep(0.62, 1.0, radialNorm));
         fireCol *= (1.0 - darkChunks * 0.72 * smoothstep(0.15, 0.7, radialNorm));
-
-        // Shift accretion disk plasma into #00E5FF Electric Cyan along the shockwave crest
         fireCol = mix(fireCol, electricCyan * 1.45, clamp(waveEnv * 1.35, 0.0, 0.92));
 
         vec3 finalCol = fireCol * density * beaming * 1.55;
@@ -349,11 +487,10 @@
         accumColor *= mix(0.72, 1.04, vignette);
         accumColor *= (1.0 - u_scroll * 0.42);
 
-        // ACES warm highlight rolloff for Gargantua
         accumColor = (accumColor * (2.51 * accumColor + 0.03)) / (accumColor * (2.43 * accumColor + 0.59) + 0.14);
         accumColor = pow(max(accumColor, 0.0), vec3(0.90));
 
-        // Composite #00E5FF Electric Cyan plasma shockwave AFTER tone mapping so it stays pure #00E5FF
+        // #00E5FF Electric Cyan plasma shockwave around Gargantua
         if (u_shock > 0.001 && u_shock < 0.999) {
           float screenR = length(uv);
           float angle = atan(uv.y, uv.x);
@@ -379,7 +516,6 @@
       gl.shaderSource(s, src);
       gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        console.error('Gargantua shader error:', gl.getShaderInfoLog(s));
         gl.deleteShader(s);
         return null;
       }
@@ -425,11 +561,6 @@
         targetY = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
       });
 
-      document.querySelector('.hero')?.addEventListener('click', (e) => {
-        if (e.target.closest('a, button')) return;
-        triggerShockwave(true);
-      });
-
       window.addEventListener(
         'scroll',
         () => {
@@ -467,7 +598,7 @@
           curY += (targetY - curY) * 0.05;
 
           if (shockActive) {
-            uShock += 0.0115;
+            uShock += 0.0125;
             if (uShock >= 1.0) {
               uShock = 0.0;
               shockActive = false;
@@ -495,32 +626,6 @@
 
             fxCtx.clearRect(0, 0, fw, fh);
 
-            // 1) Crisp #00E5FF Electric Cyan Primary & Secondary Shockwave Rings
-            if (shockActive && uShock > 0.001 && uShock < 0.999) {
-              const fade = Math.sin(Math.min(uShock, 1) * Math.PI);
-              const primaryR = (0.04 + Math.pow(uShock, 0.82) * 0.85) * maxDim;
-              const echoR = Math.max(0, primaryR - 48);
-
-              fxCtx.save();
-              fxCtx.strokeStyle = `rgba(0, 229, 255, ${fade * 0.92})`;
-              fxCtx.lineWidth = 3.5 * (1 - uShock * 0.45);
-              fxCtx.shadowColor = '#00E5FF';
-              fxCtx.shadowBlur = 24;
-              fxCtx.beginPath();
-              fxCtx.arc(cx, cy, primaryR, 0, Math.PI * 2);
-              fxCtx.stroke();
-
-              if (echoR > 12) {
-                fxCtx.strokeStyle = `rgba(0, 229, 255, ${fade * 0.45})`;
-                fxCtx.lineWidth = 1.5;
-                fxCtx.beginPath();
-                fxCtx.arc(cx, cy, echoR, 0, Math.PI * 2);
-                fxCtx.stroke();
-              }
-              fxCtx.restore();
-            }
-
-            // 2) Decelerating radial comet streaks right after warp flash
             if (cometBurstProgress < 1.0) {
               cometBurstProgress = Math.min(cometBurstProgress + 0.011, 1.0);
               const easeOut = 1 - Math.pow(1 - cometBurstProgress, 3);
@@ -560,7 +665,6 @@
               fxCtx.restore();
             }
 
-            // 3) Subtle Concentric Orbital Telemetry Rings
             if (hudOpacity > 0.005) {
               fxCtx.save();
               const ringRadii = [minDim * 0.31, minDim * 0.43, minDim * 0.56];
@@ -597,7 +701,7 @@
   }
 
   // ------------------------------------------------------------------
-  // 4. HYPER-WARP TUNNEL -> SINGULARITY FLASH -> GARGANTUA ZOOM-IN
+  // 5. HYPER-WARP TUNNEL -> SINGULARITY FLASH -> GARGANTUA ZOOM-IN
   // ------------------------------------------------------------------
   let warpRaf = null;
   let warpCompleted = false;
@@ -615,7 +719,7 @@
         warpGate.classList.add('is-releasing');
       }
 
-      triggerShockwave(false);
+      triggerGargantuaWave(false);
       cometBurstProgress = 0.0;
 
       const zoomStart = performance.now();
